@@ -1,6 +1,15 @@
 --- a/src/rutracker_proxy/passthrough.py
 +++ b/src/rutracker_proxy/passthrough.py
-@@ -33,6 +33,28 @@
+@@ -15,7 +15,7 @@
+ import logging
+ import re
+ import time
+-from urllib.parse import urlsplit
++from urllib.parse import unquote_to_bytes, urlsplit
+ 
+ from aiohttp import web
+ from multidict import CIMultiDict
+@@ -33,6 +33,45 @@
  })
  _DROP_COOKIE_ATTRIBUTES = frozenset({"domain", "secure", "samesite", "partitioned"})
  _SENSITIVE_QUERY = re.compile(r"((?:pass|password|passkey|pk|sid)[^=&]*=)[^&]*", re.I)
@@ -26,10 +35,27 @@
 +    text = re.sub(rb"\s+", b" ", text)
 +    text = _TITLE_RUS.sub(rb"\1 \2 RUS", text)
 +    return text.strip()
++
++
++# radarr asks rutracker for the title, the original title and the translation:
++# a non-latin original goes through windows-1251 as "????????" and rutracker
++# takes 40 s to answer it with nothing. answer that one here, so the russian
++# translation (the one with the releases) still fits in radarr's search.
++_QUERY_WORD = re.compile(rb"[A-Za-z0-9\xA8\xB8\xC0-\xFF]")
++
++
++def _wordless_search(raw_path: str) -> bool:
++    if not raw_path.startswith("/forum/tracker.php?"):
++        return False
++    for part in urlsplit(raw_path).query.split("&"):
++        if part.startswith("nm="):
++            value = unquote_to_bytes(part[3:].replace("+", " "))
++            return bool(value) and _QUERY_WORD.search(value) is None
++    return False
  
  
  class Rewriter:
-@@ -75,7 +97,8 @@
+@@ -75,7 +114,8 @@
          if not content_type or "html" not in content_type.lower():
              return body
          # ASCII-only substitution, safe for windows-1251 bytes.
@@ -39,3 +65,13 @@
  
  
  def build_request_headers(request: web.Request, rewriter: Rewriter) -> dict[str, str]:
+@@ -144,6 +184,9 @@
+         started = time.monotonic()
+         method = request.method
+         path = request.raw_path  # exactly as sent: keeps %XX of windows-1251 queries untouched
++        if method in ALLOWED_METHODS and _wordless_search(path):
++            empty = web.Response(status=200, content_type="text/html", body=b'<table id="tor-tbl"><tbody></tbody></table>')
++            return _finish(request, started, empty)
+         if method not in ALLOWED_METHODS:
+             return _finish(request, started, web.Response(status=405, headers={"Allow": "GET, HEAD, POST"}))
+ 
