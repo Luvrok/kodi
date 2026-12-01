@@ -1,0 +1,41 @@
+--- a/src/rutracker_proxy/passthrough.py
++++ b/src/rutracker_proxy/passthrough.py
+@@ -33,6 +33,28 @@
+ })
+ _DROP_COOKIE_ATTRIBUTES = frozenset({"domain", "secure", "samesite", "partitioned"})
+ _SENSITIVE_QUERY = re.compile(r"((?:pass|password|passkey|pk|sid)[^=&]*=)[^&]*", re.I)
++# Prowlarr's own title filters are not always the ones on disk (a stale
++# Definitions copy wins): clean the search row's title here, before Prowlarr
++# parses it. rutracker puts "[Movie]" and "[RUS(int), ...]" between the name
++# and the year, and "1080 [p]" where radarr/sonarr read the quality: without
++# this radarr sees "Kaze no Tani no Nausicaa ... 1080 [p]" as Bluray-480p.
++_TITLE_ANCHOR = re.compile(rb'(<a[^>]*\btLink\b[^>]*>)(.*?)(</a>)', re.I | re.S)
++_TITLE_FILTERS = (
++    (rb"\s*\[Movie\]\s*", b" "),
++    (rb"\s*\[\s*(?:\d+x)?RUS(?:\([^)]*\))?\s*(?:,[^\]]*)?\]\s*", b" RUS "),
++    (rb"\s*\[(?!\s*(?:Sub|Original)\b)[^\]]*\b(?:UKR|ENG|JAP|JPN|DEU|FRA|KOR|CHI|MVO|DVO|AVO|VO)\b[^\]]*\]\s*", b" "),
++    (rb"\b(\d{3,4})\s*\[p\]", rb"\1p"),
++)
++_TITLE_RUS = re.compile(rb"^(.*?) RUS (\d{4} .*)$")
++
++
++def _clean_title(m: re.Match) -> bytes:
++    text = m.group(2)
++    for pattern, replacement in _TITLE_FILTERS:
++        text = re.sub(pattern, replacement, text)
++    text = re.sub(rb"\s+", b" ", text)
++    text = _TITLE_RUS.sub(rb"\1 \2 RUS", text)
++    return text.strip()
+ 
+ 
+ class Rewriter:
+@@ -75,7 +97,8 @@
+         if not content_type or "html" not in content_type.lower():
+             return body
+         # ASCII-only substitution, safe for windows-1251 bytes.
+-        return self._body_re.sub(b"/", body)
++        body = self._body_re.sub(b"/", body)
++        return _TITLE_ANCHOR.sub(_clean_title, body)
+ 
+ 
+ def build_request_headers(request: web.Request, rewriter: Rewriter) -> dict[str, str]:

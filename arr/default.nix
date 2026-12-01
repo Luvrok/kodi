@@ -68,9 +68,11 @@ let
     ];
     # rutracker leaves "[Movie] [RUS(int), ...]" between the name and the
     # year and writes "1080 [p]": radarr can't match the film or read the
-    # quality. the title filters in ./rutracker-title.patch drop them
+    # quality. prowlarr's title filters are not always the ones on disk, so
+    # the proxy cleans the search row itself: ./rutracker-title-proxy.patch
     postPatch = ''
       ${pkgs.patch}/bin/patch -p1 < ${./rutracker-title.patch}
+      ${pkgs.patch}/bin/patch -p1 < ${./rutracker-title-proxy.patch}
     '';
   };
   apps = [
