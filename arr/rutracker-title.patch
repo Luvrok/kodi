@@ -1,0 +1,24 @@
+--- a/src/rutracker_proxy/definitions/rutracker-proxy.yml
++++ b/src/rutracker_proxy/definitions/rutracker-proxy.yml
+@@ -1597,6 +1597,21 @@
+         # Title filters are exercised by tests/test_definition.py against real RuTracker titles.
+         - name: re_replace
+           args: ['\s+', " "]
++        # Radarr/Sonarr need the clean name, the year and the quality: rutracker puts
++        # [Movie] and [RUS(int), ...] between them and writes "1080 [p]". keep the
++        # russian audio marker, drop the rest, close the gap before "p".
++        - name: re_replace
++          args: ['\s*\[Movie\]\s*', " "]
++        - name: re_replace
++          args: ['\s*\[\s*(?:\d+x)?RUS(?:\([^)]*\))?\s*(?:,[^\]]*)?\]\s*', " RUS "]
++        # radarr reads the year right after the title: "name RUS 1984" is
++        # not a film, "name 1984 [BDRip] 1080p RUS" is
++        - name: re_replace
++          args: ['^(.*?) RUS (\d{4} .*)$', "$1 $2 RUS"]
++        - name: re_replace
++          args: ['\s*\[(?!\s*(?:Sub|Original)\b)[^\]]*\b(?:UKR|ENG|JAP|JPN|DEU|FRA|KOR|CHI|MVO|DVO|AVO|VO)\b[^\]]*\]\s*', " "]
++        - name: re_replace
++          args: ['\b(\d{3,4})\s*\[p\]', "$1p"]
+         # --- Season/episode info -> SxxEyy ---
+         # "Сезон: 1,2,3" -> "Сезон: 1-3"
+         - name: re_replace

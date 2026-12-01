@@ -66,6 +66,12 @@ let
       aiohttp
       curl-cffi
     ];
+    # rutracker leaves "[Movie] [RUS(int), ...]" between the name and the
+    # year and writes "1080 [p]": radarr can't match the film or read the
+    # quality. the title filters in ./rutracker-title.patch drop them
+    postPatch = ''
+      ${pkgs.patch}/bin/patch -p1 < ${./rutracker-title.patch}
+    '';
   };
   apps = [
     "radarr"
