@@ -147,14 +147,20 @@ def choose(api, title, **query):
     if not found:
         notify(title, "No releases")
         return None
-    mapped = [
-        r for r in found if r.get("mappedMovieId", r.get("mappedSeriesId")) is not None
-    ]
-    others = [r for r in found if r not in mapped]
+    # the film or show asked for first: radarr and sonarr don't get a year
+    # from the trackers, so a search can bring the same name of another year
+    # (and the pirate bay's non-latin queries bring the latest films at all)
+    wanted = query.get("movieId") or query.get("seriesId")
+
+    def mine(r):
+        if wanted is None:
+            return r.get("mappedMovieId", r.get("mappedSeriesId")) is not None
+        return wanted in (r.get("mappedMovieId"), r.get("mappedSeriesId"))
+
     ranked = (
-        [r for r in mapped if not r.get("rejected")]
-        + [r for r in mapped if r.get("rejected")]
-        + others
+        [r for r in found if mine(r) and not r.get("rejected")]
+        + [r for r in found if mine(r) and r.get("rejected")]
+        + [r for r in found if not mine(r)]
     )
     app = api.app.capitalize()
     w = window(
@@ -162,7 +168,7 @@ def choose(api, title, **query):
         "moviepipe-releases.xml",
         heading=f"{title}: releases",
         hint=f"enter — download    ↑ to the column names — sort, search    ● — {app} would grab it itself    ✗ — it wouldn't    esc — cancel",
-        entries=[entry(r, n, r in others) for n, r in enumerate(ranked)],
+        entries=[entry(r, n, not mine(r)) for n, r in enumerate(ranked)],
         picked=None,
     )
     w.doModal()
