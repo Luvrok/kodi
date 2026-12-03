@@ -4,6 +4,7 @@
 # what it sets it puts back, the rest made in their web uis stays. a step
 # that fails (the disk not there, an app down) doesn't stop the others,
 # the next run tries again. setup.py CONFIG.json
+import copy
 import json
 import re
 import sys
@@ -85,26 +86,31 @@ def provider(api, path, name, match, fields, **attrs):
     # or a new one from the schema. fields are its settings by their names.
     # forceSave: saved even when its test fails (a tracker down, a login
     # it doesn't take). a new one is tested anyway while it's on: made off,
-    # then turned on
+    # then turned on. one that already is what it should be is left alone:
+    # saving a tracker makes prowlarr sync it to radarr and sonarr again
     item = next((x for x in api.get(path) if x["name"] == name), None)
-    if item is None:
+    new = item is None
+    if new:
         item = next((x for x in api.get(path + "/schema") if match(x)), None)
     if item is None:
         raise RuntimeError(f"{api.name} has no {name} to make")
-    item = dict(item, name=name, **attrs)
-    item.pop("presets", None)
-    have = {f["name"]: f for f in item["fields"]}
+    want = copy.deepcopy(item)
+    want.update(name=name, **attrs)
+    want.pop("presets", None)
+    have = {f["name"]: f for f in want["fields"]}
     for k, v in fields.items():
         if k not in have:
             raise RuntimeError(f"{api.name}: {name} has no {k}")
         have[k]["value"] = v
-    if "id" not in item:
-        enable = item.get("enable")
-        item = api.post(f"{path}?forceSave=true", dict(item, enable=False) if enable else item)
+    if new:
+        enable = want.get("enable")
+        want = api.post(f"{path}?forceSave=true", dict(want, enable=False) if enable else want)
         if not enable:
-            return item
-        item["enable"] = True
-    return api.put(f"{path}/{item['id']}?forceSave=true", item)
+            return want
+        want["enable"] = True
+    elif want == item:
+        return item
+    return api.put(f"{path}/{want['id']}?forceSave=true", want)
 
 
 def impl(implementation):
@@ -148,8 +154,9 @@ def straight(api, xray):
     for item in api.get("/indexer"):
         if not item["enable"] or "rutracker" in item["definitionName"]:
             continue
-        item["tags"] = [t for t in item["tags"] if t != xray]
-        api.put(f"/indexer/{item['id']}?forceSave=true", item)
+        if xray in item["tags"]:
+            item["tags"] = [t for t in item["tags"] if t != xray]
+            api.put(f"/indexer/{item['id']}?forceSave=true", item)
         try:
             api.post("/indexer/test", item)
             log(f"prowlarr: {item['name']} straight")
@@ -355,19 +362,26 @@ def prowlarr(sec):
     # files when it starts. it started before the proxy was set: again
     def definitions():
         wanted = {"uindex", "thepiratebay", "1337x"} | ({"rutracker-proxy"} if sec.get("rutracker_username") else set())
-        have = lambda: {x["definitionName"] for x in api.get("/indexer/schema")}
-        if wanted - have():
+
+        # the schema is the whole list of definitions: one look per question
+        def missing():
+            return wanted - {x["definitionName"] for x in api.get("/indexer/schema")}
+
+        left = missing()
+        if left:
             command(api, "IndexerDefinitionUpdate")
-        if C["proxy"] and wanted - have():
+            left = missing()
+        if left and C["proxy"]:
             # straight indexers.prowlarr.com answers 403: through xray for it
             proxy(api)
             try:
                 command(api, "IndexerDefinitionUpdate")
             finally:
                 proxy(api, on=False)
-        if missing := wanted - have():
+            left = missing()
+        if left:
             raise RuntimeError(
-                f"no definitions of {', '.join(sorted(missing))}: indexers.prowlarr.com doesn't answer"
+                f"no definitions of {', '.join(sorted(left))}: indexers.prowlarr.com doesn't answer"
                 " (journalctl -u prowlarr, services.kodi.proxy)"
             )
 
