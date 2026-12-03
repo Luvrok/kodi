@@ -60,11 +60,10 @@
 	</variable>
 	<!-- context hint line (x 680, y 990) -->
 	<variable name="VidInfo_Hint">
-		<value condition="ControlGroup(9100).HasFocus()">◀ ▶ CHOOSE · ↑ OR BACK TO RETURN</value>
+		<value condition="ControlGroup(9100).HasFocus()">◀ ▶ CHOOSE · ↑ OR BACK · ↓ CAST</value>
 		<value condition="Control.HasFocus(51)">← → BROWSE · ENTER BIGGER · ↓ PLAY</value>
-		<value condition="ControlGroup(9000).HasFocus() + Integer.IsGreater(Container(51).NumItems,0) + Integer.IsGreater(Container(50).NumItems,0)">↑ STILLS · ↓ $VAR[VidInfo_CastHeader]</value>
-		<value condition="ControlGroup(9000).HasFocus() + Integer.IsGreater(Container(51).NumItems,0)">↑ STILLS</value>
-		<value condition="ControlGroup(9000).HasFocus() + Integer.IsGreater(Container(50).NumItems,0)">↓ $VAR[VidInfo_CastHeader]</value>
+		<value condition="ControlGroup(9000).HasFocus() + Integer.IsGreater(Container(51).NumItems,0)">↑ STILLS · ↓ MORE</value>
+		<value condition="ControlGroup(9000).HasFocus()">↓ MORE</value>
 	</variable>
 	<!-- cast row items (inside list 50): actors, or the films of a collection -->
 	<variable name="VidInfo_CastArt">
@@ -130,17 +129,17 @@
 		<definition>
 			<control type="group">
 				<width>$PARAM[w]</width>
-				<height>64</height>
+				<height>72</height>
 				<visible>$PARAM[visible]</visible>
 				<control type="label">
-					<left>0</left><top>4</top>
+					<left>0</left><top>8</top>
 					<width>$PARAM[w]</width><height>16</height>
 					<font>mono_13</font>
 					<textcolor>$VAR[ColorCaption]</textcolor>
 					<label>$PARAM[label]</label>
 				</control>
 				<control type="label">
-					<left>0</left><top>22</top>
+					<left>0</left><top>29</top>
 					<width>$PARAM[w]</width><height>34</height>
 					<font>label_25_semibold</font>
 					<textcolor>text_primary</textcolor>
@@ -152,7 +151,7 @@
 	<include name="VidInfo_FactsCompact">
 		<control type="group">
 			<width>vidview_col_w</width>
-			<height>64</height>
+			<height>72</height>
 			<include content="Majan_Rule">
 				<param name="top" value="0"/>
 				<param name="left" value="0"/>
@@ -160,7 +159,7 @@
 				<param name="color" value="$VAR[ColorRuleStrong]"/>
 			</include>
 			<include content="Majan_Rule">
-				<param name="top" value="63"/>
+				<param name="top" value="71"/>
 				<param name="left" value="0"/>
 				<param name="width" value="vidview_col_w"/>
 				<param name="color" value="$VAR[ColorRuleStrong]"/>
@@ -168,7 +167,7 @@
 			<control type="grouplist">
 				<left>8</left>
 				<width>1016</width>
-				<height>64</height>
+				<height>72</height>
 				<orientation>horizontal</orientation>
 				<itemgap>4</itemgap>
 				<include content="VidInfo_FactCompact">
@@ -199,29 +198,33 @@
 			</control>
 		</control>
 	</include>
-	<!-- one credit line: mono label 150 + small value in 988, 28 high -->
-	<include name="VidInfo_CreditRow">
+	<!-- one credit cell: mono label 140 + small value in 420; two columns of
+	     two rows, 26 px each + 4 between (the 56 px block) -->
+	<include name="VidInfo_CreditPair">
 		<param name="label"></param>
 		<param name="value"></param>
+		<param name="left">0</param>
 		<param name="top">0</param>
+		<param name="w">564</param>
+		<param name="vw">420</param>
 		<param name="visible">true</param>
 		<definition>
 			<control type="group">
-				<left>0</left>
+				<left>$PARAM[left]</left>
 				<top>$PARAM[top]</top>
-				<width>1144</width>
-				<height>28</height>
+				<width>$PARAM[w]</width>
+				<height>26</height>
 				<visible>$PARAM[visible]</visible>
 				<control type="label">
-					<left>0</left><top>4</top>
-					<width>150</width><height>18</height>
+					<left>0</left><top>3</top>
+					<width>140</width><height>18</height>
 					<font>mono_13</font>
 					<textcolor>$VAR[ColorCaption]</textcolor>
 					<label>$PARAM[label]</label>
 				</control>
 				<control type="textbox">
-					<left>156</left><top>0</top>
-					<width>988</width><height>28</height>
+					<left>144</left><top>0</top>
+					<width>$PARAM[vw]</width><height>26</height>
 					<font>small_19</font>
 					<textcolor>text_primary</textcolor>
 					<wrapmultiline>true</wrapmultiline>
@@ -270,7 +273,7 @@
 			<onleft condition="$PARAM[left4_if]">$PARAM[left4]</onleft>
 			<onright condition="$PARAM[right1_if]">$PARAM[right1]</onright>
 			<onright condition="$PARAM[right2_if]">$PARAM[right2]</onright>
-			<ondown condition="Integer.IsGreater(Container(50).NumItems,0)">50</ondown>
+			<ondown>9100</ondown>
 		</definition>
 	</include>
 	<!-- Primary: accent fill, ink text, 18px icon. params: id, width, label, icon, onclick, visible + nav -->
@@ -406,7 +409,9 @@
 			</control>
 		</definition>
 	</include>
-	<!-- "More" row item: compact mono button (accent fill + ink on focus). params: id, label, onclick, visible -->
+	<!-- "More" row item: text only; dim (text_secondary) until focused, then
+	     full ebdbb2 (text_primary). no accent fill, no ink. params: id, label,
+	     onclick, onclick2, visible -->
 	<include name="VidInfo_MoreButton">
 		<param name="onclick">noop</param>
 		<param name="onclick2">noop</param>
@@ -417,9 +422,10 @@
 				<height>subnav_h</height>
 				<font>mono_15</font>
 				<textcolor>text_secondary</textcolor>
-				<focusedcolor>ink</focusedcolor>
-				<textoffsetx>14</textoffsetx>
-				<texturefocus colordiffuse="$VAR[ColorAccent]">common/white.png</texturefocus>
+				<focusedcolor>text_primary</focusedcolor>
+				<textoffsetx>0</textoffsetx>
+				<texturefocus/>
+				<texturenofocus/>
 				<label>$PARAM[label]</label>
 				<onclick>$PARAM[onclick]</onclick>
 				<onclick>$PARAM[onclick2]</onclick>
@@ -479,19 +485,18 @@
 		</control>
 	</include>
 
-	<!-- Text column x 680: kicker, title, compact facts, plot, four one-line
-	     credits, a row of stills (TMDb fanart) and then the buttons. every
-	     block has its own height, so the stills sit at the same y on every
-	     film; the facts row is narrower than the column and the credits are
-	     small, which is what leaves the stills their 158 px. The page slides
-	     up only when the cast row (50) has focus; 51 never slides.
+	<!-- Text column x 680, a fixed block 780 px high as the poster: kicker,
+	     title (one line), facts, plot (5 lines), credits (2 columns x 2 rows),
+	     stills, then the buttons/More/flags below. every block has its own
+	     height; nothing depends on a film's text. The page slides up only
+	     when the cast row (50) has focus; 51 never slides.
 	     controls: 51 the stills list, 9161 the plot (its fade) -->
 	<include name="VidInfo_TextColumn">
 		<control type="group">
 			<left>vidview_col_x</left>
 			<top>content_top</top>
 			<width>vidview_col_w</width>
-			<height>662</height>
+			<height>614</height>
 			<control type="label">
 				<left>0</left>
 				<top>0</top>
@@ -506,22 +511,22 @@
 				<left>0</left>
 				<top>22</top>
 				<width>vidview_col_w</width>
-				<height>72</height>
-				<font>display_56</font>
+				<height>92</height>
+				<font>display_72</font>
 				<textcolor>text_primary</textcolor>
 				<label>$VAR[VidInfo_Title]</label>
 			</control>
 			<control type="group">
 				<left>0</left>
-				<top>104</top>
+				<top>124</top>
 				<width>vidview_col_w</width>
-				<height>64</height>
+				<height>72</height>
 				<include>VidInfo_FactsCompact</include>
 			</control>
-			<!-- plot: fixed 3-line block of body_23, the rest fades out -->
+			<!-- plot: fixed 5-line block of body_23, the rest fades out -->
 			<control type="group">
 				<left>0</left>
-				<top>178</top>
+				<top>206</top>
 				<width>vidview_col_w</width>
 				<height>150</height>
 				<control type="textbox" id="9161">
@@ -552,41 +557,53 @@
 					<visible>Container(9161).HasNext</visible>
 				</control>
 			</control>
-			<!-- four attributes, one line each, small type -->
+			<!-- two columns, two rows: director/writer left, genre/studio right -->
 			<control type="group">
 				<left>0</left>
-				<top>338</top>
+				<top>366</top>
 				<width>vidview_col_w</width>
-				<height>132</height>
-				<include content="VidInfo_CreditRow">
+				<height>56</height>
+				<include content="VidInfo_CreditPair">
 					<param name="label" value="DIRECTOR"/>
 					<param name="value" value="$INFO[ListItem.Director]"/>
+					<param name="left" value="0"/>
 					<param name="top" value="0"/>
+					<param name="w" value="620"/>
+					<param name="vw" value="472"/>
 					<param name="visible" value="!String.IsEmpty(ListItem.Director)"/>
 				</include>
-				<include content="VidInfo_CreditRow">
+				<include content="VidInfo_CreditPair">
 					<param name="label" value="WRITER"/>
 					<param name="value" value="$INFO[ListItem.Writer]"/>
-					<param name="top" value="34"/>
+					<param name="left" value="0"/>
+					<param name="top" value="30"/>
+					<param name="w" value="620"/>
+					<param name="vw" value="472"/>
 					<param name="visible" value="!String.IsEmpty(ListItem.Writer)"/>
 				</include>
-				<include content="VidInfo_CreditRow">
+				<include content="VidInfo_CreditPair">
 					<param name="label" value="GENRE"/>
 					<param name="value" value="$INFO[ListItem.Genre]"/>
-					<param name="top" value="68"/>
+					<param name="left" value="640"/>
+					<param name="top" value="0"/>
+					<param name="w" value="504"/>
+					<param name="vw" value="360"/>
 					<param name="visible" value="!String.IsEmpty(ListItem.Genre)"/>
 				</include>
-				<include content="VidInfo_CreditRow">
+				<include content="VidInfo_CreditPair">
 					<param name="label" value="STUDIO"/>
 					<param name="value" value="$INFO[ListItem.Studio]"/>
-					<param name="top" value="102"/>
+					<param name="left" value="640"/>
+					<param name="top" value="30"/>
+					<param name="w" value="504"/>
+					<param name="vw" value="360"/>
 					<param name="visible" value="!String.IsEmpty(ListItem.Studio)"/>
 				</include>
 			</control>
 			<!-- frames from the film: TMDb fanart, 4 x 260x146, ENTER a lightbox -->
 			<control type="label">
 				<left>0</left>
-				<top>482</top>
+				<top>434</top>
 				<width>vidview_col_w</width>
 				<height>18</height>
 				<font>mono_13</font>
@@ -596,7 +613,7 @@
 			</control>
 			<control type="list" id="51">
 				<left>-3</left>
-				<top>504</top>
+				<top>456</top>
 				<width>1147</width>
 				<height>158</height>
 				<orientation>horizontal</orientation>
@@ -650,7 +667,7 @@
 			</control>
 			<control type="label">
 				<left>680</left>
-				<top>504</top>
+				<top>456</top>
 				<width>vidview_col_w</width>
 				<height>24</height>
 				<font>body_23</font>
@@ -660,7 +677,7 @@
 			</control>
 			<control type="label">
 				<left>680</left>
-				<top>504</top>
+				<top>456</top>
 				<width>vidview_col_w</width>
 				<height>24</height>
 				<font>body_23</font>
@@ -671,17 +688,18 @@
 		</control>
 	</include>
 
-	<!-- Buttons (y 818): Resume / Play / Browse / Trailer / More.
+	<!-- Buttons (visual y 792): Resume / Play / Browse / Trailer.
 	     Kodi ids: 8 play, 9 resume (Kodi enables it only when there is a resume
 	     point), 11 trailer. Browse (tvshow/season/set) re-sends 8. There is no
 	     "from start": the external mpv always resumes from its own watch-later
-	     file, so the button could not do what it says. -->
+	     file, so the button could not do what it says. The More row is always
+	     below, so there is no More button. -->
 	<include name="VidInfo_Buttons">
 		<!-- Grouplists clip to their rect: the row is 7px bigger on every side and each button group is
 		     offset 7px (usecontrolcoords), itemgap 9 + 7 = 16px visual gap; buttons still start at x 680, y 818. -->
 		<control type="grouplist" id="9000">
 			<left>673</left>
-			<top>843</top>
+			<top>785</top>
 			<width>1165</width>
 			<height>72</height>
 			<orientation>horizontal</orientation>
@@ -689,7 +707,7 @@
 			<itemgap>9</itemgap>
 			<onup condition="Integer.IsGreater(Container(51).NumItems,0)">51</onup>
 			<onup>noop</onup>
-			<ondown condition="Integer.IsGreater(Container(50).NumItems,0)">50</ondown>
+			<ondown>9100</ondown>
 			<onleft>noop</onleft>
 			<onright>noop</onright>
 			<!-- Resume (only with a resume point) -->
@@ -700,7 +718,7 @@
 				<param name="visible" value="$EXP[VidInfo_ShowResume]"/>
 				<param name="right1" value="9152"/>
 				<param name="right1_if" value="$EXP[VidInfo_ShowTrailer]"/>
-				<param name="right2" value="9010"/>
+				<param name="right2" value="noop"/>
 				<param name="right2_if" value="!$EXP[VidInfo_ShowTrailer]"/>
 			</include>
 			<!-- Play (no resume point) -->
@@ -711,7 +729,7 @@
 				<param name="visible" value="$EXP[VidInfo_ShowPlay]"/>
 				<param name="right1" value="9152"/>
 				<param name="right1_if" value="$EXP[VidInfo_ShowTrailer]"/>
-				<param name="right2" value="9010"/>
+				<param name="right2" value="noop"/>
 				<param name="right2_if" value="!$EXP[VidInfo_ShowTrailer]"/>
 			</include>
 			<!-- Browse (tvshow / season / set) = Kodi play button 8 -->
@@ -724,7 +742,7 @@
 				<param name="visible" value="$EXP[VidView_IsFolderType]"/>
 				<param name="right1" value="9152"/>
 				<param name="right1_if" value="$EXP[VidInfo_ShowTrailer]"/>
-				<param name="right2" value="9010"/>
+				<param name="right2" value="noop"/>
 				<param name="right2_if" value="!$EXP[VidInfo_ShowTrailer]"/>
 			</include>
 			<!-- Trailer (setting + only when ListItem.Trailer is set) -->
@@ -739,37 +757,22 @@
 				<param name="left2_if" value="$EXP[VidInfo_ShowPlay]"/>
 				<param name="left3" value="9012"/>
 				<param name="left3_if" value="$EXP[VidView_IsFolderType]"/>
-				<param name="right1" value="9010"/>
+				<param name="right1" value="noop"/>
 				<param name="right1_if" value="true"/>
-			</include>
-			<!-- More: Kodi's secondary info actions in row 9100 -->
-			<include content="VidInfo_ButtonSecondary">
-				<param name="id" value="9010"/>
-				<param name="width" value="110"/>
-				<param name="label" value="More"/>
-				<param name="onclick" value="SetFocus(9100)"/>
-				<param name="left1" value="9152"/>
-				<param name="left1_if" value="$EXP[VidInfo_ShowTrailer]"/>
-				<param name="left2" value="9"/>
-				<param name="left2_if" value="!$EXP[VidInfo_ShowTrailer] + $EXP[VidInfo_ShowResume]"/>
-				<param name="left3" value="8"/>
-				<param name="left3_if" value="!$EXP[VidInfo_ShowTrailer] + $EXP[VidInfo_ShowPlay]"/>
-				<param name="left4" value="9012"/>
-				<param name="left4_if" value="!$EXP[VidInfo_ShowTrailer] + $EXP[VidView_IsFolderType]"/>
 			</include>
 		</control>
 	</include>
 
-	<!-- y 896: media flags, or the More row while it has focus -->
+	<!-- y 916: media flags at the bottom of the poster (bottom 948), and the
+	     More row always above them (top 872) -->
 	<include name="VidInfo_FlagsAndMore">
 		<control type="grouplist">
 			<left>vidview_col_x</left>
-			<top>962</top>
+			<top>916</top>
 			<width>vidview_col_w</width>
 			<height>32</height>  <!-- OSD_Flag (proven on device) is 32 tall; grouplists clip -->
 			<orientation>horizontal</orientation>
 			<itemgap>8</itemgap>
-			<visible>!ControlGroup(9100).HasFocus()</visible>
 			<include content="OSD_Flag">
 				<param name="label" value="$VAR[VidInfo_FlagRes]"/>
 				<param name="visible" value="!String.IsEmpty(ListItem.VideoResolution)"/>
@@ -791,57 +794,35 @@
 				<param name="visible" value="!String.IsEmpty(ListItem.VideoAspect)"/>
 			</include>
 		</control>
-		<!-- More: Kodi's own info-dialog buttons (ids per Estuary Omega / CGUIDialogVideoInfo) -->
+		<!-- More: always visible, the six actions that are kept -->
 		<control type="grouplist" id="9100">
 			<left>vidview_col_x</left>
-			<top>962</top>
+			<top>872</top>
 			<width>vidview_col_w</width>
 			<height>subnav_h</height>
 			<orientation>horizontal</orientation>
 			<itemgap>12</itemgap>
-			<onup>9010</onup>
+			<onup condition="$EXP[VidInfo_ShowResume]">9</onup>
+			<onup condition="!$EXP[VidInfo_ShowResume] + $EXP[VidView_IsFolderType]">9012</onup>
+			<onup>8</onup>
 			<ondown condition="Integer.IsGreater(Container(50).NumItems,0)">50</ondown>
-			<ondown condition="!Integer.IsGreater(Container(50).NumItems,0)">9010</ondown>
+			<ondown>noop</ondown>
 			<onleft>noop</onleft>
 			<onright>noop</onright>
-			<onback>9010</onback><include>MoviePipe_MoreButtons</include>
-			<visible allowhiddenfocus="true">ControlGroup(9100).HasFocus()</visible>
-			<include content="VidInfo_MoreButton">
-				<param name="id" value="443"/>
-				<param name="label" value="COLLECTION"/>
-				<param name="onclick2" value="ActivateWindow(Videos,videodb://movies/sets/$INFO[ListItem.SetId]/?setid=$INFO[ListItem.SetId],return)"/>
-				<param name="visible" value="!String.IsEmpty(ListItem.SetID)"/>
-			</include>
+			<onback condition="$EXP[VidInfo_ShowResume]">9</onback>
+			<onback condition="!$EXP[VidInfo_ShowResume] + $EXP[VidView_IsFolderType]">9012</onback>
+			<onback>8</onback><include>MoviePipe_MoreButtons</include>
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="9151"/>
-				<param name="label" value="MORE BY DIRECTOR"/>
+				<param name="label" value="MORE BY DIRECTOR ·"/>
 				<param name="onclick" value="RunPlugin(plugin://plugin.video.moviepipe/?action=person&amp;film=$INFO[ListItem.UniqueID(tmdb)]&amp;type=$VAR[MoviePipe_TmdbType]&amp;name=$ESCINFO[ListItem.Director]&amp;tab=directed)"/>
 				<param name="visible" value="!String.IsEmpty(ListItem.Director) | $EXP[MoviePipe_HasTmdb]"/>
 			</include>
 			<include content="VidInfo_MoreButton">
-				<param name="id" value="7"/>
-				<param name="label" value="MY RATING$INFO[ListItem.UserRating,: ,]"/>
-				<param name="visible" value="Control.IsEnabled(7)"/>
-			</include>
-			<include content="VidInfo_MoreButton">
-				<param name="id" value="14"/>
-				<param name="label" value="VERSIONS"/>
-				<param name="visible" value="String.IsEqual(ListItem.DBType,movie)"/>
-			</include>
-			<include content="VidInfo_MoreButton">
-				<param name="id" value="15"/>
-				<param name="label" value="EXTRAS"/>
-				<param name="visible" value="String.IsEqual(ListItem.DBType,movie)"/>
-			</include>
-			<include content="VidInfo_MoreButton">
-				<param name="id" value="10"/>
-				<param name="label" value="CHOOSE ART"/>
-				<param name="visible" value="Control.IsEnabled(10)"/>
-			</include>
-			<include content="VidInfo_MoreButton">
-				<param name="id" value="12"/>
-				<param name="label" value="CHOOSE FANART"/>
-				<param name="visible" value="Control.IsEnabled(12)"/>
+				<param name="id" value="443"/>
+				<param name="label" value="COLLECTION ·"/>
+				<param name="onclick2" value="ActivateWindow(Videos,videodb://movies/sets/$INFO[ListItem.SetId]/?setid=$INFO[ListItem.SetId],return)"/>
+				<param name="visible" value="!String.IsEmpty(ListItem.SetID)"/>
 			</include>
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="6"/>
@@ -894,7 +875,7 @@
 				<orientation>horizontal</orientation>
 				<preloaditems>1</preloaditems>
 				<scrolltime tween="cubic" easing="out">200</scrolltime>
-				<onup>9000</onup>
+				<onup>9100</onup>
 				<ondown>noop</ondown>
 				<onleft>noop</onleft>
 				<onright>noop</onright>

@@ -59,16 +59,10 @@
 			<visible>!Integer.IsGreater(Container(50).NumItems,0)</visible>
 		</control>
 	</include>
-	<!-- the first of the more row (9100): similar, the film elsewhere, a
+	<!-- the more row (9100): the film elsewhere, then similar in its own
 	     dialog over this page (./moviepipe/similar.py): a window opened from
 	     a modal dialog (this page) is refused by kodi, a dialog is not -->
 	<include name="MoviePipe_MoreButtons">
-		<include content="VidInfo_MoreButton">
-			<param name="id" value="9150"/>
-			<param name="label" value="SIMILAR"/>
-			<param name="onclick2" value="RunPlugin(plugin://plugin.video.moviepipe/?action=similar&amp;type=$VAR[MoviePipe_TmdbType]&amp;tmdb=$INFO[ListItem.UniqueID(tmdb)])"/>
-			<param name="visible" value="$EXP[MoviePipe_HasTmdb]"/>
-		</include>
 		<include content="MoviePipe_SiteButton">
 			<param name="id" value="9153"/>
 			<param name="label" value="TMDB"/>
@@ -86,6 +80,12 @@
 			<param name="label" value="LETTERBOXD"/>
 			<param name="site" value="letterboxd"/>
 			<param name="visible" value="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.UniqueID(tmdb))"/>
+		</include>
+		<include content="VidInfo_MoreButton">
+			<param name="id" value="9150"/>
+			<param name="label" value="SIMILAR ·"/>
+			<param name="onclick2" value="RunPlugin(plugin://plugin.video.moviepipe/?action=similar&amp;type=$VAR[MoviePipe_TmdbType]&amp;tmdb=$INFO[ListItem.UniqueID(tmdb)])"/>
+			<param name="visible" value="$EXP[MoviePipe_HasTmdb]"/>
 		</include>
 	</include>
 
@@ -641,7 +641,7 @@
 	<include name="MoviePipe_SiteButton">
 		<include content="VidInfo_MoreButton">
 			<param name="id" value="$PARAM[id]"/>
-			<param name="label" value="$PARAM[label] ↗"/>
+			<param name="label" value="$PARAM[label] ↗ ·"/>
 			<param name="onclick" value="RunPlugin(plugin://plugin.video.moviepipe/?action=open&amp;site=$PARAM[site]&amp;type=$VAR[MoviePipe_TmdbType]&amp;tmdb=$INFO[ListItem.UniqueID(tmdb)]&amp;imdb=$INFO[ListItem.UniqueID(imdb)])"/>
 			<param name="visible" value="$PARAM[visible]"/>
 		</include>

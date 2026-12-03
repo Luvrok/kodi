@@ -11,11 +11,12 @@
 	  6 refresh | 7 user rating | 10 choose art | 12 choose fanart | 13 director search
 	  14 manage versions | 15 manage extras | 443 go to collection (Estuary convention).
 	  Not used: 3/4 (Kodi image/text area - we read ListItem.* directly), 5 (tracks toggle).
-	Majan ids: 9000 button row (default focus), 9010 More,
-	  9012 Browse (re-sends 8), 9100 More row.
+	Majan ids: 9000 button row (default focus), 9012 Browse (re-sends 8),
+	  9100 More row (always visible).
 
 	Focus map: 9000 buttons ↓ 50 cast (page slides up 440 px while 50 has focus).
-	  More → 9100 row (replaces the media flags while focused; ▲ / Back return to More).
+	  More row 9100 is always visible under the buttons; ↑/Back return to the
+	  buttons, ↓ goes to the cast row.
 	  Back closes the dialog.
 -->
 <window>
@@ -48,7 +49,7 @@
 			<include>VidInfo_FlagsAndMore</include>
 			<control type="label">
 				<left>vidview_col_x</left>
-				<top>932</top>
+				<top>966</top>
 				<width>vidview_col_w</width>
 				<height>22</height>
 				<font>mono_14</font>
