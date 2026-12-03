@@ -488,23 +488,14 @@ def fixes():
     # release of either year (its secondary year, the premiere's) and
     # throws away the films of the same name. prowlarr's sync keeps the
     # field once it's set.
-    # rutracker files anime films under TV/Anime (5070), radarr's movie
-    # categories don't ask for it: without it the good 1080p releases of a
-    # ghibli film never come back. 5070 only for rutracker, the other
-    # trackers' films are under movies
+    # the anime films' categories come from the definition itself
+    # (./rutracker-title.patch): prowlarr writes its own categories over
+    # radarr's on every sync, so one added here would not survive
     api = Api("radarr", C["radarr"], "/v3")
     for x in api.get("/indexer"):
-        changed = False
         field = next((f for f in x["fields"] if f["name"] == "removeYear"), None)
         if field is not None and field.get("value") is not True:
             field["value"] = True
-            changed = True
-        if x["name"].startswith("RuTracker"):
-            categories = next((f for f in x["fields"] if f["name"] == "categories"), None)
-            if categories is not None and 5070 not in categories["value"]:
-                categories["value"].append(5070)
-                changed = True
-        if changed:
             api.put(f"/indexer/{x['id']}?forceSave=true", x)
 
 

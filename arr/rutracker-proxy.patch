@@ -1,0 +1,48 @@
+--- a/src/rutracker_proxy/passthrough.py
++++ b/src/rutracker_proxy/passthrough.py
+@@ -15,7 +15,7 @@
+ import logging
+ import re
+ import time
+-from urllib.parse import urlsplit
++from urllib.parse import unquote_to_bytes, urlsplit
+ 
+ from aiohttp import web
+ from multidict import CIMultiDict
+@@ -34,6 +34,27 @@
+ _DROP_COOKIE_ATTRIBUTES = frozenset({"domain", "secure", "samesite", "partitioned"})
+ _SENSITIVE_QUERY = re.compile(r"((?:pass|password|passkey|pk|sid)[^=&]*=)[^&]*", re.I)
+ 
++# Radarr asks rutracker for the title, the original title and the translation.
++# A non-latin original goes through windows-1251 as "????????" and rutracker
++# takes 40 s to answer it with nothing, so the translation (the one with the
++# releases) no longer fits in radarr's search. Such a query is answered here
++# at once. The page still says "logged in" (the definition's login test is
++# #logged-in-username), otherwise Prowlarr logs in again for nothing.
++_QUERY_LETTER = re.compile(rb"[A-Za-z\xA8\xB8\xC0-\xFF]")
++_QUERY_LOST = b"?"
++EMPTY_SEARCH = b'<table id="tor-tbl"><tbody></tbody></table><div id="logged-in-username"></div>'
++
++
++def _unreadable_search(raw_path: str) -> bool:
++    """A search whose keywords windows-1251 lost: "????????", "??? 1 0"."""
++    if not raw_path.startswith("/forum/tracker.php?"):
++        return False
++    for part in urlsplit(raw_path).query.split("&"):
++        if part.startswith("nm="):
++            value = unquote_to_bytes(part[3:].replace("+", " "))
++            return bool(value) and _QUERY_LETTER.search(value) is None and _QUERY_LOST in value
++    return False
++
+ 
+ class Rewriter:
+     """Pure URL/header/body rewriting between the upstream origin and the proxy."""
+@@ -144,6 +165,8 @@
+         started = time.monotonic()
+         method = request.method
+         path = request.raw_path  # exactly as sent: keeps %XX of windows-1251 queries untouched
++        if method in ALLOWED_METHODS and _unreadable_search(path):
++            return _finish(request, started, web.Response(status=200, content_type="text/html", body=EMPTY_SEARCH))
+         if method not in ALLOWED_METHODS:
+             return _finish(request, started, web.Response(status=405, headers={"Allow": "GET, HEAD, POST"}))
+ 

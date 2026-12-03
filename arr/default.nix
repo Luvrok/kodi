@@ -68,11 +68,12 @@ let
     ];
     # rutracker leaves "[Movie] [RUS(int), ...]" between the name and the
     # year and writes "1080 [p]": radarr can't match the film or read the
-    # quality. prowlarr's title filters are not always the ones on disk, so
-    # the proxy cleans the search row itself: ./rutracker-title-proxy.patch
+    # quality. ./rutracker-title.patch is prowlarr's filters for it (and the
+    # anime forums' movie categories), ./rutracker-proxy.patch answers the
+    # searches windows-1251 loses at once
     postPatch = ''
       ${pkgs.patch}/bin/patch -p1 < ${./rutracker-title.patch}
-      ${pkgs.patch}/bin/patch -p1 < ${./rutracker-title-proxy.patch}
+      ${pkgs.patch}/bin/patch -p1 < ${./rutracker-proxy.patch}
     '';
   };
   apps = [
@@ -343,6 +344,8 @@ in
           "arr-keys"
           "qbittorrent"
           "flaresolverr"
+          # prowlarr's rutracker indexer is tested against it
+          "rutracker-proxy"
         ]
       );
       after = wants;

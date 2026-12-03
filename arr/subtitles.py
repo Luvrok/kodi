@@ -38,7 +38,8 @@ def log(*args):
 
 
 def add(video, subtitles, language):
-    if language != "en" or ".forced." in subtitles:
+    # bazarr says "en" or, for hearing-impaired ones, "en:hi"
+    if not str(language).startswith("en") or ".forced." in subtitles:
         return
     # one entry per video, the newest: a new english one waits again
     name = hashlib.sha1(video.encode()).hexdigest()

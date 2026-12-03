@@ -1,24 +1,110 @@
 --- a/src/rutracker_proxy/definitions/rutracker-proxy.yml
 +++ b/src/rutracker_proxy/definitions/rutracker-proxy.yml
-@@ -1597,6 +1597,21 @@
-         # Title filters are exercised by tests/test_definition.py against real RuTracker titles.
+@@ -1497,6 +1497,24 @@
+     - {id: 847, cat: Other, desc: "Трейлеры и дополнительные материалы к фильмам"}
+     - {id: 1167, cat: Other, desc: "Любительские видеоклипы"}
+     # END generated categorymappings
++    # --- anime films for radarr ---
++    # rutracker keeps anime films and series in one place (TV/Anime), and
++    # prowlarr's sync writes its own categories over radarr's on every run:
++    # a 5070 added there does not survive. the video forums get a movie
++    # category each, so a ghibli film's bdrip is found by radarr and the
++    # series stay where sonarr asks (5070).
++    - {id: 1105, cat: Movies/HD}    # Аниме (HD Video)
++    - {id: 1106, cat: Movies/HD}    # Онгоинги (HD Video)
++    - {id: 599, cat: Movies/DVD}    # Аниме (DVD Video)
++    - {id: 33, cat: Movies/Other}   # Аниме
++    - {id: 1389, cat: Movies/Other} # Аниме (SD Video)
++    - {id: 1391, cat: Movies/Other} # Аниме (плеерный подраздел)
++    - {id: 2491, cat: Movies/Other} # Аниме (QC подраздел)
++    - {id: 2544, cat: Movies/Other} # Ван-Пис
++    - {id: 1642, cat: Movies/Other} # Гандам
++    - {id: 1390, cat: Movies/Other} # Наруто
++    - {id: 404, cat: Movies/Other}  # Покемоны
++    - {id: 1277, cat: Movies/Other} # Дунхуа и Эни
+ 
+   modes:
+     search: [q]
+@@ -1630,6 +1648,9 @@
+         # "S02-03" -> "S02-S03"
          - name: re_replace
-           args: ['\s+', " "]
-+        # Radarr/Sonarr need the clean name, the year and the quality: rutracker puts
-+        # [Movie] and [RUS(int), ...] between them and writes "1080 [p]". keep the
-+        # russian audio marker, drop the rest, close the gap before "p".
+           args: ['\bS(\d{2,})-(\d{2,})\b', "S$1-S$2"]
++        # a leading kind tag: "[ANIME] Kaze no Tani ..." -> "Kaze no Tani ..."
++        - name: re_replace
++          args: ['^\s*(?:\[[^\]]*\]\s*)+(?=[A-Za-z\p{IsCyrillic}])', ""]
+         # --- Names ---
+         # drop "(director / Director)" right before the [year, ...] block
+         - name: re_replace
+@@ -1640,16 +1661,62 @@
+         # several remaining alternative names: keep the first ("Fauda / פאודה S05" -> "Fauda S05")
+         - name: re_replace
+           args: ['^((?![\[(])[^/\[]+?)(\s/\s[^/\[]+?)+(?=\sS\d{2}|\s\[)', "{{ if .Config.stripcyrillic }}$1{{ else }}$0{{ end }}"]
++        # --- [Movie], [TV], the audio track: anime ---
++        # rutracker's anime keeps the kind of release and the audio between
++        # the name and the year: "name [Movie] [RUS(int), JAP+Sub] [1984,
++        # ..., BDRip] [1080p]". radarr and sonarr read the name, the year
++        # and the quality from one line, so the rest goes: the kind becomes
++        # Sxx/Eyy, a russian track stays as "RUS" at the end.
 +        - name: re_replace
 +          args: ['\s*\[Movie\]\s*', " "]
++        # "[Миядзаки Хаяо]" before the year, cyrillic only: not part of the name
 +        - name: re_replace
-+          args: ['\s*\[\s*(?:\d+x)?RUS(?:\([^)]*\))?\s*(?:,[^\]]*)?\]\s*', " RUS "]
-+        # radarr reads the year right after the title: "name RUS 1984" is
-+        # not a film, "name 1984 [BDRip] 1080p RUS" is
++          args: ['\s*\[[^\]A-Za-z]*\p{IsCyrillic}[^\]A-Za-z]*\]\s*(?=\d{4}\b)', " "]
++        # "[TV]" (a series' first season), "[TV-2]", "Season 3 [TV]",
++        # "2nd Season [TV]" -> "S01", "S02", "S03"
 +        - name: re_replace
-+          args: ['^(.*?) RUS (\d{4} .*)$', "$1 $2 RUS"]
++          args: ['(?:\s+(?:Season\s+(\d+)|(\d+)(?:st|nd|rd|th)\s+Season))?\s*\[TV(?:-(\d+))?(?:\+[^\]]*)?\]', " S0$1$2$3 [TV]"]
 +        - name: re_replace
-+          args: ['\s*\[(?!\s*(?:Sub|Original)\b)[^\]]*\b(?:UKR|ENG|JAP|JPN|DEU|FRA|KOR|CHI|MVO|DVO|AVO|VO)\b[^\]]*\]\s*', " "]
++          args: ['\bS(\d{2}) S0(?:1)? \[TV\]', "S$1 [TV]"]
 +        - name: re_replace
-+          args: ['\b(\d{3,4})\s*\[p\]', "$1p"]
-         # --- Season/episode info -> SxxEyy ---
-         # "Сезон: 1,2,3" -> "Сезон: 1-3"
++          args: ['\bS0\b', "S01"]
++        - name: re_replace
++          args: ['\bS0(\d{2})\b', "S$1"]
++        # "[26 из 26]" -> S01, "[1-8 из 28]" -> S01E01-E08
++        - name: re_replace
++          args: ['(?<=\[TV\]\s*\[(?:\d+-)?)(\d)(?!\d)', "0$1"]
++        - name: re_replace
++          args: ['(?<=\[TV\]\s*\[\d+(?:-\d+)? из )(\d)(?!\d)', "0$1"]
++        - name: re_replace
++          args: ['S(\d{2}) \[TV\]\s*\[(?:01-)?(\d+)(?:\+\d+)? из \2(?:\+\d+)?\](?:\s*&\s*\[[^\]]*\])?', "S$1"]
++        - name: re_replace
++          args: ['S(\d{2}) \[TV\]\s*\[(\d+)-(\d+) из \d+(?:\+\d+)?\]', "S$1E$2-E$3"]
++        - name: re_replace
++          args: ['S(\d{2}) \[TV\]\s*\[(\d+) из \d+(?:\+\d+)?\]', "S$1E$2"]
++        - name: re_replace
++          args: ['\s*\[TV\]\s*', " "]
++        # the audio track: "[RUS(int), UKR, JAP+Sub]" -> "RUS" after the
++        # title. not "Dub"/"MVO", so the marker filter below would miss it
++        - name: re_replace
++          args: ['^(.*?)\s*\[\s*(?:\d+x)?RUS(?:\([^)]*\))?\s*(?:,[^\]]*)?\]\s*(.*)$', "{{ if .Config.addrus }}$1 $2 RUS{{ else }}$1 $2{{ end }}"]
++        # the languages of the original: "[JAP+Sub]", "[без перевода]"
++        - name: re_replace
++          args: ['\s*\[(?!\s*(?:Sub|Original)\b)(?:[^\]]*\b(?:UKR|ENG|JAP|JPN|DEU|FRA|KOR|CHI)\b[^\]]*|без перевода)\](?=\s*\[)\s*', " "]
+         # --- [year, country, genre, quality] -> "year [quality]" ---
          - name: re_replace
+           args: ['(?<=\[\d{4}(?:-\d{4})?(?:,[^,\]]*)*),\s*\p{IsCyrillic}[^,\]A-Za-z0-9]*(?=[,\]])', ""]
+         - name: re_replace
+-          args: ['\[(\d{4}(?:-\d{4})?)(?:,\s*)?([^\]]*)\]', "$1 [$2]"]
++          args: ['\[(\d{4}(?:-\d{4})?)(?![^\],\s])(?:,\s*)?([^\]]*)\]', "$1 [$2]"]
+         - name: re_replace
+           args: ['\s\[\]', ""]
+         # Sonarr misreads "Silo S03 2026 [...]" as series "Silo S03": drop the year after SxxEyy
+         - name: re_replace
+           args: ['(\bS\d{2}(?:E\d{2,})?(?:-[SE]\d{2,})?)(?:\s\(\d+\))?\s\d{4}(?:-\d{4})?\b', "$1"]
++        # "1080 [p]" (the year rule reads the number) -> "1080p"
++        - name: re_replace
++          args: ['\b(\d{3,4})\s*\[([pi])\]', "$1$2"]
++        - name: re_replace
++          args: ['\[(\d{3,4}[pi])\]', " $1"]
+         # --- RuTracker quality names -> ones Radarr/Sonarr recognise (checked via their parse API) ---
+         - name: re_replace
+           args: ['\bWEB-DLRip\b', "WEBRip"]
+@@ -1661,7 +1728,7 @@
+           args: ['\b(?:SATRip|IPTVRip|TVRip|DVB)\b', "SDTV"]
+         # --- Russian audio marker for Radarr/Sonarr language detection ---
+         - name: re_replace
+-          args: ['^(?=.*\b(?:Dub|MVO|DVO|AVO|VO)\b)(.+)$', "{{ if .Config.addrus }}$1 RUS{{ else }}$1{{ end }}"]
++          args: ['^(?=.*\b(?:Dub|MVO|DVO|AVO|VO)\b)(?!.*\bRUS$)(.+)$', "{{ if .Config.addrus }}$1 RUS{{ else }}$1{{ end }}"]
+         - name: re_replace
+           args: ['\s+', " "]
+         - name: trim
