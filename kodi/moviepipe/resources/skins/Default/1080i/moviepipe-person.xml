@@ -313,6 +313,7 @@
 				<include content="MoviePipe_Chip">
 					<param name="id" value="101"/>
 					<param name="label" value="FILMS"/>
+					<param name="color" value="$VAR[MoviePipe_ChipFilms]"/>
 					<param name="shown" value="String.IsEqual(Window.Property(tab),films)"/>
 					<param name="onup" value="noop"/>
 					<param name="ondown" value="500"/>
@@ -321,6 +322,7 @@
 				<include content="MoviePipe_Chip">
 					<param name="id" value="102"/>
 					<param name="label" value="TV SHOWS"/>
+					<param name="color" value="$VAR[MoviePipe_ChipTv]"/>
 					<param name="shown" value="String.IsEqual(Window.Property(tab),tv)"/>
 					<param name="onup" value="noop"/>
 					<param name="ondown" value="500"/>
@@ -329,6 +331,7 @@
 				<include content="MoviePipe_Chip">
 					<param name="id" value="103"/>
 					<param name="label" value="DIRECTED"/>
+					<param name="color" value="$VAR[MoviePipe_ChipDirected]"/>
 					<param name="shown" value="String.IsEqual(Window.Property(tab),directed)"/>
 					<param name="onup" value="noop"/>
 					<param name="ondown" value="500"/>
@@ -337,6 +340,7 @@
 				<include content="MoviePipe_Chip">
 					<param name="id" value="111"/>
 					<param name="label" value="POPULAR"/>
+					<param name="color" value="$VAR[MoviePipe_ChipPopular]"/>
 					<param name="shown" value="String.IsEqual(Window.Property(sort),popular)"/>
 					<param name="left" value="32"/>
 					<param name="onup" value="noop"/>
@@ -345,6 +349,7 @@
 				<include content="MoviePipe_Chip">
 					<param name="id" value="112"/>
 					<param name="label" value="NEWEST"/>
+					<param name="color" value="$VAR[MoviePipe_ChipNewest]"/>
 					<param name="shown" value="String.IsEqual(Window.Property(sort),newest)"/>
 					<param name="onup" value="noop"/>
 					<param name="ondown" value="500"/>
@@ -352,6 +357,7 @@
 				<include content="MoviePipe_Chip">
 					<param name="id" value="113"/>
 					<param name="label" value="OLDEST"/>
+					<param name="color" value="$VAR[MoviePipe_ChipOldest]"/>
 					<param name="shown" value="String.IsEqual(Window.Property(sort),oldest)"/>
 					<param name="onup" value="noop"/>
 					<param name="ondown" value="500"/>

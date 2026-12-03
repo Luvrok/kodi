@@ -54,6 +54,7 @@
 			<include content="MoviePipe_Chip">
 				<param name="id" value="101"/>
 				<param name="label" value="MOVIES"/>
+					<param name="color" value="$VAR[MoviePipe_ChipMovie]"/>
 				<param name="shown" value="String.IsEqual(Window.Property(mode),movie)"/>
 				<param name="onup" value="noop"/>
 				<param name="ondown" value="201"/>
@@ -61,6 +62,7 @@
 			<include content="MoviePipe_Chip">
 				<param name="id" value="102"/>
 				<param name="label" value="TV SHOWS"/>
+					<param name="color" value="$VAR[MoviePipe_ChipTvMode]"/>
 				<param name="shown" value="String.IsEqual(Window.Property(mode),tv)"/>
 				<param name="onup" value="noop"/>
 				<param name="ondown" value="201"/>
@@ -68,6 +70,7 @@
 			<include content="MoviePipe_Chip">
 				<param name="id" value="103"/>
 				<param name="label" value="SEARCH$INFO[Window.Property(query), ,]"/>
+					<param name="color" value="$VAR[MoviePipe_ChipSearch]"/>
 				<param name="shown" value="String.IsEqual(Window.Property(mode),search)"/>
 				<param name="left" value="24"/>
 				<param name="onup" value="noop"/>

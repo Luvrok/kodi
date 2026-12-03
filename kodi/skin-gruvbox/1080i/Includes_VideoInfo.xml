@@ -61,7 +61,8 @@
 	<!-- context hint line (x 680, y 990) -->
 	<variable name="VidInfo_Hint">
 		<value condition="ControlGroup(9100).HasFocus()">◀ ▶ CHOOSE · ↑ OR BACK · ↓ CAST</value>
-		<value condition="Control.HasFocus(51)">← → BROWSE · ENTER BIGGER · ↓ PLAY</value>
+		<value condition="Control.HasFocus(9162)">ENTER — FULL TEXT · ↓ STILLS</value>
+		<value condition="Control.HasFocus(51)">← → BROWSE · ENTER BIGGER · ↑ TEXT · ↓ PLAY</value>
 		<value condition="ControlGroup(9000).HasFocus() + Integer.IsGreater(Container(51).NumItems,0)">↑ STILLS · ↓ MORE</value>
 		<value condition="ControlGroup(9000).HasFocus()">↓ MORE</value>
 	</variable>
@@ -153,12 +154,6 @@
 			<width>vidview_col_w</width>
 			<height>72</height>
 			<include content="Majan_Rule">
-				<param name="top" value="0"/>
-				<param name="left" value="0"/>
-				<param name="width" value="vidview_col_w"/>
-				<param name="color" value="$VAR[ColorRuleStrong]"/>
-			</include>
-			<include content="Majan_Rule">
 				<param name="top" value="71"/>
 				<param name="left" value="0"/>
 				<param name="width" value="vidview_col_w"/>
@@ -217,13 +212,13 @@
 				<visible>$PARAM[visible]</visible>
 				<control type="label">
 					<left>0</left><top>3</top>
-					<width>140</width><height>18</height>
+					<width>96</width><height>18</height>
 					<font>mono_13</font>
 					<textcolor>$VAR[ColorCaption]</textcolor>
 					<label>$PARAM[label]</label>
 				</control>
 				<control type="textbox">
-					<left>144</left><top>0</top>
+					<left>100</left><top>0</top>
 					<width>$PARAM[vw]</width><height>26</height>
 					<font>small_19</font>
 					<textcolor>text_primary</textcolor>
@@ -496,7 +491,7 @@
 			<left>vidview_col_x</left>
 			<top>content_top</top>
 			<width>vidview_col_w</width>
-			<height>614</height>
+			<height>554</height>
 			<control type="label">
 				<left>0</left>
 				<top>0</top>
@@ -523,17 +518,61 @@
 				<height>72</height>
 				<include>VidInfo_FactsCompact</include>
 			</control>
-			<!-- plot: fixed 5-line block of body_23, the rest fades out -->
+			<!-- two columns, two rows: director/writer left, genre/studio right -->
 			<control type="group">
 				<left>0</left>
 				<top>206</top>
 				<width>vidview_col_w</width>
-				<height>150</height>
+				<height>56</height>
+				<include content="VidInfo_CreditPair">
+					<param name="label" value="DIRECTOR"/>
+					<param name="value" value="$INFO[ListItem.Director]"/>
+					<param name="left" value="0"/>
+					<param name="top" value="0"/>
+					<param name="w" value="620"/>
+					<param name="vw" value="516"/>
+					<param name="visible" value="!String.IsEmpty(ListItem.Director)"/>
+				</include>
+				<include content="VidInfo_CreditPair">
+					<param name="label" value="WRITER"/>
+					<param name="value" value="$INFO[ListItem.Writer]"/>
+					<param name="left" value="0"/>
+					<param name="top" value="30"/>
+					<param name="w" value="620"/>
+					<param name="vw" value="516"/>
+					<param name="visible" value="!String.IsEmpty(ListItem.Writer)"/>
+				</include>
+				<include content="VidInfo_CreditPair">
+					<param name="label" value="GENRE"/>
+					<param name="value" value="$INFO[ListItem.Genre]"/>
+					<param name="left" value="640"/>
+					<param name="top" value="0"/>
+					<param name="w" value="504"/>
+					<param name="vw" value="400"/>
+					<param name="visible" value="!String.IsEmpty(ListItem.Genre)"/>
+				</include>
+				<include content="VidInfo_CreditPair">
+					<param name="label" value="STUDIO"/>
+					<param name="value" value="$INFO[ListItem.Studio]"/>
+					<param name="left" value="640"/>
+					<param name="top" value="30"/>
+					<param name="w" value="504"/>
+					<param name="vw" value="400"/>
+					<param name="visible" value="!String.IsEmpty(ListItem.Studio)"/>
+				</include>
+			</control>
+			<!-- the plot: three lines, the rest fades out; ENTER on it opens
+			     the whole text (moviepipe/plot.py, the native text viewer) -->
+			<control type="group">
+				<left>0</left>
+				<top>272</top>
+				<width>vidview_col_w</width>
+				<height>90</height>
 				<control type="textbox" id="9161">
 					<left>0</left>
 					<top>0</top>
 					<width>vidview_col_w</width>
-					<height>150</height>
+					<height>90</height>
 					<font>body_23</font>
 					<textcolor>text_body</textcolor>
 					<label>$INFO[ListItem.Plot]</label>
@@ -543,7 +582,7 @@
 					<left>0</left>
 					<top>0</top>
 					<width>vidview_col_w</width>
-					<height>150</height>
+					<height>90</height>
 					<font>body_23</font>
 					<textcolor>text_body</textcolor>
 					<label>$INFO[ListItem.Tagline]</label>
@@ -556,54 +595,29 @@
 					<texture colordiffuse="bg">common/gradient_bottom.png</texture>
 					<visible>Container(9161).HasNext</visible>
 				</control>
-			</control>
-			<!-- two columns, two rows: director/writer left, genre/studio right -->
-			<control type="group">
-				<left>0</left>
-				<top>366</top>
-				<width>vidview_col_w</width>
-				<height>56</height>
-				<include content="VidInfo_CreditPair">
-					<param name="label" value="DIRECTOR"/>
-					<param name="value" value="$INFO[ListItem.Director]"/>
-					<param name="left" value="0"/>
-					<param name="top" value="0"/>
-					<param name="w" value="620"/>
-					<param name="vw" value="472"/>
-					<param name="visible" value="!String.IsEmpty(ListItem.Director)"/>
-				</include>
-				<include content="VidInfo_CreditPair">
-					<param name="label" value="WRITER"/>
-					<param name="value" value="$INFO[ListItem.Writer]"/>
-					<param name="left" value="0"/>
-					<param name="top" value="30"/>
-					<param name="w" value="620"/>
-					<param name="vw" value="472"/>
-					<param name="visible" value="!String.IsEmpty(ListItem.Writer)"/>
-				</include>
-				<include content="VidInfo_CreditPair">
-					<param name="label" value="GENRE"/>
-					<param name="value" value="$INFO[ListItem.Genre]"/>
-					<param name="left" value="640"/>
-					<param name="top" value="0"/>
-					<param name="w" value="504"/>
-					<param name="vw" value="360"/>
-					<param name="visible" value="!String.IsEmpty(ListItem.Genre)"/>
-				</include>
-				<include content="VidInfo_CreditPair">
-					<param name="label" value="STUDIO"/>
-					<param name="value" value="$INFO[ListItem.Studio]"/>
-					<param name="left" value="640"/>
-					<param name="top" value="30"/>
-					<param name="w" value="504"/>
-					<param name="vw" value="360"/>
-					<param name="visible" value="!String.IsEmpty(ListItem.Studio)"/>
+				<control type="button" id="9162">
+					<left>0</left>
+					<top>0</top>
+					<width>vidview_col_w</width>
+					<height>90</height>
+					<texturefocus/>
+					<texturenofocus/>
+					<onclick>RunPlugin(plugin://plugin.video.moviepipe/?action=plot)</onclick>
+					<onup>noop</onup>
+					<ondown condition="Integer.IsGreater(Container(51).NumItems,0)">51</ondown>
+					<ondown>9000</ondown>
+					<onleft>noop</onleft>
+					<onright>noop</onright>
+					<visible>!String.IsEmpty(ListItem.Plot)</visible>
+				</control>
+				<include content="Majan_FocusFrameAlways">
+					<param name="visible" value="Control.HasFocus(9162)"/>
 				</include>
 			</control>
 			<!-- frames from the film: TMDb fanart, 4 x 260x146, ENTER a lightbox -->
 			<control type="label">
 				<left>0</left>
-				<top>434</top>
+				<top>374</top>
 				<width>vidview_col_w</width>
 				<height>18</height>
 				<font>mono_13</font>
@@ -613,12 +627,13 @@
 			</control>
 			<control type="list" id="51">
 				<left>-3</left>
-				<top>456</top>
+				<top>396</top>
 				<width>1147</width>
 				<height>158</height>
 				<orientation>horizontal</orientation>
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<onup>9162</onup>
 				<onup>noop</onup>
 				<ondown>9000</ondown>
 				<onleft>noop</onleft>
@@ -667,7 +682,7 @@
 			</control>
 			<control type="label">
 				<left>680</left>
-				<top>456</top>
+				<top>396</top>
 				<width>vidview_col_w</width>
 				<height>24</height>
 				<font>body_23</font>
@@ -677,7 +692,7 @@
 			</control>
 			<control type="label">
 				<left>680</left>
-				<top>456</top>
+				<top>396</top>
 				<width>vidview_col_w</width>
 				<height>24</height>
 				<font>body_23</font>
@@ -841,12 +856,6 @@
 			<width>1824</width>
 			<height>400</height>
 			<visible>Integer.IsGreater(Container(50).NumItems,0) | $EXP[MoviePipe_CastFromHelper]</visible><include>MoviePipe_CastEmpty</include>
-			<include content="Majan_Rule">
-				<param name="top" value="0"/>
-				<param name="left" value="0"/>
-				<param name="width" value="page_width"/>
-				<param name="color" value="$VAR[ColorRuleStrong]"/>
-			</include>
 			<control type="label">
 				<left>0</left>
 				<top>14</top>

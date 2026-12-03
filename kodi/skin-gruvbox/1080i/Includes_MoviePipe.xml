@@ -59,6 +59,44 @@
 			<visible>!Integer.IsGreater(Container(50).NumItems,0)</visible>
 		</control>
 	</include>
+	<!-- a chip's text: the selected tab/sort/mode is ebdbb2 (text_primary),
+	     the rest dim (text_secondary), as the film page's More row -->
+	<variable name="MoviePipe_ChipFilms">
+		<value condition="String.IsEqual(Window.Property(tab),films)">text_primary</value>
+		<value>text_secondary</value>
+	</variable>
+	<variable name="MoviePipe_ChipTv">
+		<value condition="String.IsEqual(Window.Property(tab),tv)">text_primary</value>
+		<value>text_secondary</value>
+	</variable>
+	<variable name="MoviePipe_ChipDirected">
+		<value condition="String.IsEqual(Window.Property(tab),directed)">text_primary</value>
+		<value>text_secondary</value>
+	</variable>
+	<variable name="MoviePipe_ChipPopular">
+		<value condition="String.IsEqual(Window.Property(sort),popular)">text_primary</value>
+		<value>text_secondary</value>
+	</variable>
+	<variable name="MoviePipe_ChipNewest">
+		<value condition="String.IsEqual(Window.Property(sort),newest)">text_primary</value>
+		<value>text_secondary</value>
+	</variable>
+	<variable name="MoviePipe_ChipOldest">
+		<value condition="String.IsEqual(Window.Property(sort),oldest)">text_primary</value>
+		<value>text_secondary</value>
+	</variable>
+	<variable name="MoviePipe_ChipMovie">
+		<value condition="String.IsEqual(Window.Property(mode),movie)">text_primary</value>
+		<value>text_secondary</value>
+	</variable>
+	<variable name="MoviePipe_ChipTvMode">
+		<value condition="String.IsEqual(Window.Property(mode),tv)">text_primary</value>
+		<value>text_secondary</value>
+	</variable>
+	<variable name="MoviePipe_ChipSearch">
+		<value condition="String.IsEqual(Window.Property(mode),search)">text_primary</value>
+		<value>text_secondary</value>
+	</variable>
 	<!-- the more row (9100): the film elsewhere, then similar in its own
 	     dialog over this page (./moviepipe/similar.py): a window opened from
 	     a modal dialog (this page) is refused by kodi, a dialog is not -->
@@ -657,6 +695,7 @@
 	<include name="MoviePipe_Chip">
 		<param name="visible">true</param>
 		<param name="left">0</param>
+		<param name="color">text_secondary</param>
 		<definition>
 			<control type="togglebutton" id="$PARAM[id]">
 				<left>$PARAM[left]</left>
@@ -665,14 +704,13 @@
 				<label>$PARAM[label]</label>
 				<altlabel>$PARAM[label]</altlabel>
 				<font>mono_15</font>
-				<textcolor>text_secondary</textcolor>
-				<focusedcolor>ink</focusedcolor>
-				<textoffsetx>14</textoffsetx>
-				<texturefocus colordiffuse="$VAR[ColorAccent]">common/white.png</texturefocus>
+				<textcolor>$PARAM[color]</textcolor>
+				<focusedcolor>text_primary</focusedcolor>
+				<textoffsetx>0</textoffsetx>
+				<texturefocus/>
 				<texturenofocus/>
-				<alttexturefocus colordiffuse="$VAR[ColorAccent]">common/white.png</alttexturefocus>
-				<alttexturenofocus border="0,39,0,1" colordiffuse="$VAR[ColorAccent]">moviepipe-underline-solid.png</alttexturenofocus>
-				<usealttexture>$PARAM[shown]</usealttexture>
+				<alttexturefocus/>
+				<alttexturenofocus/>
 				<onup>$PARAM[onup]</onup>
 				<ondown>$PARAM[ondown]</ondown>
 				<visible>$PARAM[visible]</visible>
