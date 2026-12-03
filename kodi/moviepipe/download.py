@@ -43,6 +43,8 @@ def refreshed(radarr, movie):
             found = radarr.get("/command")
         except Error:
             return
+        if not isinstance(found, list):
+            return
         mine = [
             c
             for c in found

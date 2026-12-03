@@ -69,9 +69,16 @@ class Pipe:
     def poll(self):
         for app in INCLUDE:
             since = self.state[app]
+            if not parse(since):
+                # unreadable (a hand edit, a half-written file): from now
+                # on, not never again
+                since = self.state[app] = now()
             try:
                 records = Api(app).get("/history/since", timeout=TIMEOUT, date=since, **INCLUDE[app])
             except Error:
+                continue
+            if not isinstance(records, list):
+                # an answer that isn't the history at all
                 continue
             # a record kodi can't read (no date) is not this one's business,
             # it used to stop the service for good

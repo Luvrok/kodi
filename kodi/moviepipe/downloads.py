@@ -91,13 +91,13 @@ def downloads():
     found, trouble = {}, []
     for app, include in INCLUDE.items():
         try:
-            records = Api(app).get("/queue", timeout=10, pageSize=200, **include)[
-                "records"
-            ]
+            answer = Api(app).get("/queue", timeout=10, pageSize=200, **include)
         except Error as e:
             trouble.append(str(e))
             continue
-        for q in records:
+        # an answer that isn't a queue at all (an error message, say): none
+        # of it, the rest of the rows still show
+        for q in (answer.get("records") if isinstance(answer, dict) else None) or []:
             found.setdefault((app, q.get("downloadId") or str(q["id"])), []).append(q)
     torrents = {}
     if found:
@@ -155,7 +155,10 @@ class Downloads(Window):
             try:
                 self.refresh()
             except RuntimeError:
+                # the window is gone
                 return
+            except Exception as e:  # noqa: BLE001 - the queue must keep going
+                xbmc.log(f"moviepipe downloads: {e}", xbmc.LOGWARNING)
 
     def refresh(self):
         with self.lock:
@@ -194,7 +197,9 @@ class Downloads(Window):
         key = letter(action)
         rows = self.getFocusId() == 50
         if key == "r":
-            self.refresh()
+            # off the ui thread: a radarr that doesn't answer holds it for
+            # its 10 s, and one that hangs for both of them
+            threading.Thread(target=self.refresh, daemon=True).start()
         elif key == "v" and rows:
             self.mark()
         elif key == "d" and rows:
