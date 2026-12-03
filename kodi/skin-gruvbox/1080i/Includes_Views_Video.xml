@@ -477,7 +477,7 @@
 	<!-- One artwork image, mask chosen at window load (corners setting runs ReloadSkin).
 	     params: art, mask (rounded mode), color (dim diffuse, default white), visible, aspect, fade -->
 	<include name="VidView_ArtImage">
-		<param name="art">$INFO[ListItem.Art(poster)]</param>
+		<param name="art">$VAR[ListItemPoster]</param>
 		<param name="mask">masks/poster_round8.png</param>
 		<param name="color">white</param>
 		<param name="visible">true</param>
@@ -1103,7 +1103,7 @@
 					<param name="parent_caption" value="true"/>
 				</include>
 				<include content="VidView_ArtImage">
-					<param name="art" value="$INFO[ListItem.Art(poster)]"/>
+					<param name="art" value="$VAR[ListItemPoster]"/>
 					<param name="mask" value="masks/poster_round8_xl.png"/>
 					<param name="fade" value="120"/>
 				</include>
@@ -1228,7 +1228,9 @@
 							<param name="label_visible" value="false"/>
 							<param name="parent_icon" value="28"/>
 						</include>
-						<include content="VidView_ArtImage"/>
+						<include content="VidView_ArtImage">
+							<param name="art" value="$VAR[ListItemPoster]"/>
+						</include>
 					</control>
 				</itemlayout>
 				<focusedlayout width="vidview_strip_pitch" height="170">
