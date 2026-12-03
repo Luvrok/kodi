@@ -1,5 +1,5 @@
-# kodi's json-rpc: its library and a plugin's folder (./actions.py,
-# ./collections.py, ./default.py)
+# kodi's json-rpc: its library and a plugin's folder (./delete.py,
+# ./discover.py)
 import json
 
 import xbmc

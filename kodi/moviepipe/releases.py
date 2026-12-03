@@ -1,4 +1,4 @@
-# the releases to pick one of ("Download…", ./actions.py): the trackers'
+# the releases to pick one of ("Download…", ./download.py): the trackers'
 # list, sdr first, then as radarr or sonarr rank it; enter downloads the one
 # picked. ./windows.py is the base, ./labels.py what a row says
 import xbmcgui

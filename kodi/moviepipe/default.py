@@ -4,7 +4,7 @@
 #   ?action=queue      the same as a folder of posters: discover's first row,
 #                      the top bar's 06 (../majan-moviepipe.xml)
 #   ?action=discover   tmdb's trending, popular, new (5), ./discover.py
-#   ?action=download&type=movie|episode&tmdb=...  ./actions.py for tmdb
+#   ?action=download&type=movie|episode&tmdb=...  ./download.py for tmdb
 #                      helper's player (../userdata.nix), enter on a film
 #                      there. pick: the same, its old name
 #   ?action=person&tmdb=...|film=...&type=movie|tv|name=...[&tab=...]
@@ -25,7 +25,7 @@ import xbmc
 import xbmcgui
 import xbmcplugin
 
-from actions import movie, show
+from download import movie, show
 from arr import Error, error
 from browser import browse, url
 from discover import discover

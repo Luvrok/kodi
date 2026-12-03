@@ -1,12 +1,13 @@
 # the menu (c) of a film, show, season or episode (addon.xml): "Download…"
 # with its tmdb id and "Delete from disk" with its id in kodi's library.
-# ./actions.py does download and delete
+# ./download.py and ./delete.py do it
 import sys
 
 import xbmcgui
 
-from actions import delete, movie, show
 from arr import Error, error
+from delete import delete
+from download import movie, show
 
 
 def main():
