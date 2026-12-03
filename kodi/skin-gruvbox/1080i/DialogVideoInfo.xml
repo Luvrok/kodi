@@ -21,6 +21,11 @@
 <window>
 	<defaultcontrol always="true">9000</defaultcontrol>
 	<onload condition="$EXP[ArtBackgroundOn]">SetProperty(TMDbHelper.Blur.SourceImage,Art(fanart)|Art(tvshow.fanart)|Art(poster)|Art(tvshow.poster)|Art(thumb),Home)</onload>
+	<!-- the stills row's ENTER: a list item there is an image, not the film,
+	     so the whole page's id, type and title go to Home for the lightbox -->
+	<onload>SetProperty(moviepipe.tmdb,$INFO[ListItem.UniqueID(tmdb)],Home)</onload>
+	<onload>SetProperty(moviepipe.type,$VAR[MoviePipe_TmdbType],Home)</onload>
+	<onload>SetProperty(moviepipe.title,$INFO[ListItem.Title],Home)</onload>
 	<include>Anim_DialogOpenClose</include>
 	<controls>
 		<include>Majan_Background</include>
@@ -43,7 +48,7 @@
 			<include>VidInfo_FlagsAndMore</include>
 			<control type="label">
 				<left>vidview_col_x</left>
-				<top>950</top>
+				<top>932</top>
 				<width>vidview_col_w</width>
 				<height>22</height>
 				<font>mono_14</font>

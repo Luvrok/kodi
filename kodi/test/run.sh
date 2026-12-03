@@ -39,7 +39,7 @@ setup() {
   [ -e $STATE/xray/cert.pem ] && sed -i 's#<pathsubstitution>#&<substitute><from>http://127.0.0.1:8765/img/</from><to>http://127.0.0.1:8770/t/p/</to></substitute>#' $D/userdata/advancedsettings.xml
   cp $REPO/moviepipe-player.json $D/userdata/addon_data/plugin.video.themoviedb.helper/players/moviepipe-download.json
   cat >$D/userdata/addon_data/plugin.video.themoviedb.helper/settings.xml <<EOF
-<settings version="2"><setting id="only_resolve_strm">true</setting><setting id="pagemulti_sync">3</setting><setting id="max_threads">10</setting><setting id="artwork_quality">2</setting></settings>
+<settings version="2"><setting id="only_resolve_strm">true</setting><setting id="pagemulti_sync">3</setting><setting id="max_threads">10</setting><setting id="artwork_quality">2</setting><setting id="default_player_movies">moviepipe-download.json play_movie</setting><setting id="default_player_episodes">moviepipe-download.json play_episode</setting><setting id="combined_players">false</setting></settings>
 EOF
   # and no network services: kodi under xvfb in a container crashed now and
   # then right as ws-discovery started
@@ -53,6 +53,16 @@ EOF
   echo key >$STATE/keys/sonarr
 }
 
+# a process with that name is alive; a zombie is not (flaresolverr leaves
+# a defunct Xvfb, pgrep counts it, the screen never starts)
+alive() {
+  for pid in $(pgrep -x "$1"); do
+    stat=$(ps -o stat= -p "$pid" 2>/dev/null)
+    [ -n "$stat" ] && [ "${stat#Z}" = "$stat" ] && return 0
+  done
+  return 1
+}
+
 start() {
   kodi=$(nixbuild kodi) || exit 1
   mkdir -p $STATE
@@ -62,7 +72,7 @@ start() {
     return
   fi
   mesa=$(tool mesa) xvfb=$(tool xvfb) magick=$(tool imagemagick)
-  pgrep -x Xvfb >/dev/null || {
+  alive Xvfb || {
     LIBGL_DRIVERS_PATH=$mesa/lib/dri LD_LIBRARY_PATH=$mesa/lib $xvfb/bin/Xvfb :99 +extension GLX -screen 0 1920x1080x24 -nolisten tcp >/dev/null 2>&1 &
     sleep 1
   }
@@ -96,9 +106,13 @@ launch() {
 }
 
 stop() {
-  pkill -x kodi-x11
-  pkill -x kodi-wayland
-  pkill -x kodi.bin
+  # only the stand's kodi: barnard's own (HOME=/home/barnard) stays. the
+  # stand runs with HOME=$STATE/home (launch)
+  for pid in $(pgrep -f 'kodi\.bin|kodi-x11|kodi-wayland|\.kodi-wrapped'); do
+    tr '\0' '\n' < /proc/$pid/environ 2>/dev/null |
+      grep -qx "HOME=$STATE/home" || continue
+    kill "$pid" 2>/dev/null
+  done
   sleep 2
 }
 

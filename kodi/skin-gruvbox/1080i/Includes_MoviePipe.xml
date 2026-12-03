@@ -59,12 +59,14 @@
 			<visible>!Integer.IsGreater(Container(50).NumItems,0)</visible>
 		</control>
 	</include>
-	<!-- the first of the more row (9100): similar, the film elsewhere -->
+	<!-- the first of the more row (9100): similar, the film elsewhere, a
+	     dialog over this page (./moviepipe/similar.py): a window opened from
+	     a modal dialog (this page) is refused by kodi, a dialog is not -->
 	<include name="MoviePipe_MoreButtons">
 		<include content="VidInfo_MoreButton">
 			<param name="id" value="9150"/>
 			<param name="label" value="SIMILAR"/>
-			<param name="onclick2" value="ActivateWindow(Videos,plugin://plugin.video.themoviedb.helper/?info=recommendations&amp;tmdb_type=$VAR[MoviePipe_TmdbType]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)],return)"/>
+			<param name="onclick2" value="RunPlugin(plugin://plugin.video.moviepipe/?action=similar&amp;type=$VAR[MoviePipe_TmdbType]&amp;tmdb=$INFO[ListItem.UniqueID(tmdb)])"/>
 			<param name="visible" value="$EXP[MoviePipe_HasTmdb]"/>
 		</include>
 		<include content="MoviePipe_SiteButton">

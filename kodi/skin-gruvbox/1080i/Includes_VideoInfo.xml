@@ -61,6 +61,9 @@
 	<!-- context hint line (x 680, y 990) -->
 	<variable name="VidInfo_Hint">
 		<value condition="ControlGroup(9100).HasFocus()">◀ ▶ CHOOSE · ↑ OR BACK TO RETURN</value>
+		<value condition="Control.HasFocus(51)">← → BROWSE · ENTER BIGGER · ↓ PLAY</value>
+		<value condition="ControlGroup(9000).HasFocus() + Integer.IsGreater(Container(51).NumItems,0) + Integer.IsGreater(Container(50).NumItems,0)">↑ STILLS · ↓ $VAR[VidInfo_CastHeader]</value>
+		<value condition="ControlGroup(9000).HasFocus() + Integer.IsGreater(Container(51).NumItems,0)">↑ STILLS</value>
 		<value condition="ControlGroup(9000).HasFocus() + Integer.IsGreater(Container(50).NumItems,0)">↓ $VAR[VidInfo_CastHeader]</value>
 	</variable>
 	<!-- cast row items (inside list 50): actors, or the films of a collection -->
@@ -71,6 +74,12 @@
 	<variable name="VidInfo_CastLine2">
 		<value condition="String.IsEqual(ListItem.DBType,movie)">$INFO[ListItem.Year]</value>
 		<value>$INFO[ListItem.Label2]</value>
+	</variable>
+	<!-- stills from the film or the show: tmdb's fanart list, the lightbox
+	     (./moviepipe/stills.py) browses them. only a film or a show tmdb
+	     knows has them; a set, a season or an episode keeps the space -->
+	<variable name="VidInfo_StillsPath">
+		<value condition="$EXP[MoviePipe_HasTmdb]">plugin://plugin.video.themoviedb.helper/?info=fanart&amp;tmdb_type=$VAR[MoviePipe_TmdbType]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;reload=$INFO[Window(Home).Property(moviepipe.reload)]</value>
 	</variable>
 
 	<!-- Media flags (DESIGN 7.8): typographic boxes. Values checked against reference skins:
@@ -111,6 +120,116 @@
 		<value condition="String.StartsWith(ListItem.AudioCodec,mp3)">MP3</value>
 		<value>$INFO[ListItem.AudioCodec]</value>
 	</variable>
+	<!-- compact facts for the info page: 4 x 190 + STATUS 240, 64 high,
+	     smaller value font than the library's VidView_Facts (228 x 96) -->
+	<include name="VidInfo_FactCompact">
+		<param name="label"></param>
+		<param name="value"></param>
+		<param name="visible">true</param>
+		<param name="w">190</param>
+		<definition>
+			<control type="group">
+				<width>$PARAM[w]</width>
+				<height>64</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="label">
+					<left>0</left><top>4</top>
+					<width>$PARAM[w]</width><height>16</height>
+					<font>mono_13</font>
+					<textcolor>$VAR[ColorCaption]</textcolor>
+					<label>$PARAM[label]</label>
+				</control>
+				<control type="label">
+					<left>0</left><top>22</top>
+					<width>$PARAM[w]</width><height>34</height>
+					<font>label_25_semibold</font>
+					<textcolor>text_primary</textcolor>
+					<label>$PARAM[value]</label>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="VidInfo_FactsCompact">
+		<control type="group">
+			<width>vidview_col_w</width>
+			<height>64</height>
+			<include content="Majan_Rule">
+				<param name="top" value="0"/>
+				<param name="left" value="0"/>
+				<param name="width" value="vidview_col_w"/>
+				<param name="color" value="$VAR[ColorRuleStrong]"/>
+			</include>
+			<include content="Majan_Rule">
+				<param name="top" value="63"/>
+				<param name="left" value="0"/>
+				<param name="width" value="vidview_col_w"/>
+				<param name="color" value="$VAR[ColorRuleStrong]"/>
+			</include>
+			<control type="grouplist">
+				<left>8</left>
+				<width>1016</width>
+				<height>64</height>
+				<orientation>horizontal</orientation>
+				<itemgap>4</itemgap>
+				<include content="VidInfo_FactCompact">
+					<param name="label" value="$VAR[VidView_Fact1L]"/>
+					<param name="value" value="$VAR[VidView_Fact1V]"/>
+					<param name="visible" value="$EXP[VidView_Fact1Visible]"/>
+				</include>
+				<include content="VidInfo_FactCompact">
+					<param name="label" value="$VAR[VidView_Fact2L]"/>
+					<param name="value" value="$VAR[VidView_Fact2V]"/>
+					<param name="visible" value="$EXP[VidView_Fact2Visible]"/>
+				</include>
+				<include content="VidInfo_FactCompact">
+					<param name="label" value="$VAR[VidView_Fact3L]"/>
+					<param name="value" value="$VAR[VidView_Fact3V]"/>
+					<param name="visible" value="$EXP[VidView_Fact3Visible]"/>
+				</include>
+				<include content="VidInfo_FactCompact">
+					<param name="label" value="$VAR[VidView_Fact4L]"/>
+					<param name="value" value="$VAR[VidView_Fact4V]"/>
+					<param name="visible" value="$EXP[VidView_Fact4Visible]"/>
+				</include>
+				<include content="VidInfo_FactCompact">
+					<param name="label" value="STATUS"/>
+					<param name="value" value="$VAR[VidView_Status]"/>
+					<param name="w" value="240"/>
+				</include>
+			</control>
+		</control>
+	</include>
+	<!-- one credit line: mono label 150 + small value in 988, 28 high -->
+	<include name="VidInfo_CreditRow">
+		<param name="label"></param>
+		<param name="value"></param>
+		<param name="top">0</param>
+		<param name="visible">true</param>
+		<definition>
+			<control type="group">
+				<left>0</left>
+				<top>$PARAM[top]</top>
+				<width>1144</width>
+				<height>28</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="label">
+					<left>0</left><top>4</top>
+					<width>150</width><height>18</height>
+					<font>mono_13</font>
+					<textcolor>$VAR[ColorCaption]</textcolor>
+					<label>$PARAM[label]</label>
+				</control>
+				<control type="textbox">
+					<left>156</left><top>0</top>
+					<width>988</width><height>28</height>
+					<font>small_19</font>
+					<textcolor>text_primary</textcolor>
+					<wrapmultiline>true</wrapmultiline>
+					<label>$PARAM[value]</label>
+				</control>
+			</control>
+		</definition>
+	</include>
 	<variable name="VidInfo_AudioChannels">
 		<value condition="Integer.IsEqual(ListItem.AudioChannels,8)"> 7.1</value>
 		<value condition="Integer.IsEqual(ListItem.AudioChannels,7)"> 6.1</value>
@@ -187,6 +306,8 @@
 					<include condition="Skin.HasSetting(majan.roundedcorners)">Majan_Tex_ButtonPrimary_Round</include>
 					<include condition="!Skin.HasSetting(majan.roundedcorners)">Majan_Tex_ButtonPrimary</include>
 					<onclick>$PARAM[onclick]</onclick>
+					<onup condition="Integer.IsGreater(Container(51).NumItems,0)">51</onup>
+					<onup>noop</onup>
 					<include content="VidInfo_ButtonNav">
 						<param name="left1" value="$PARAM[left1]"/>
 						<param name="left1_if" value="$PARAM[left1_if]"/>
@@ -262,6 +383,8 @@
 					<include condition="Skin.HasSetting(majan.roundedcorners)">Majan_Tex_ButtonSecondary_Round</include>
 					<include condition="!Skin.HasSetting(majan.roundedcorners)">Majan_Tex_ButtonSecondary</include>
 					<onclick>$PARAM[onclick]</onclick>
+					<onup condition="Integer.IsGreater(Container(51).NumItems,0)">51</onup>
+					<onup>noop</onup>
 					<include content="VidInfo_ButtonNav">
 						<param name="left1" value="$PARAM[left1]"/>
 						<param name="left1_if" value="$PARAM[left1_if]"/>
@@ -356,97 +479,194 @@
 		</control>
 	</include>
 
-	<!-- Text column x 680: kicker, title (2 lines), facts, plot (3 lines, OK = full plot), credits.
-	     Grouplist height 640 so the worst case clips the last credit row instead of reaching the buttons. -->
+	<!-- Text column x 680: kicker, title, compact facts, plot, four one-line
+	     credits, a row of stills (TMDb fanart) and then the buttons. every
+	     block has its own height, so the stills sit at the same y on every
+	     film; the facts row is narrower than the column and the credits are
+	     small, which is what leaves the stills their 158 px. The page slides
+	     up only when the cast row (50) has focus; 51 never slides.
+	     controls: 51 the stills list, 9161 the plot (its fade) -->
 	<include name="VidInfo_TextColumn">
-		<!-- 16px inner padding (usecontrolcoords, every item left 16, first item top 16) so the plot's
-		     focus frame (+7px) isn't clipped by the grouplist; content still starts at x 680, y 168. -->
-		<control type="grouplist">
-			<left>664</left>
-			<top>152</top>
-			<width>1176</width>
-			<height>656</height>
-			<orientation>vertical</orientation>
-			<usecontrolcoords>true</usecontrolcoords>
-			<itemgap>16</itemgap>  <!-- 16 (not 20) so a 2-line title (198) + facts + plot + 4 credit rows fit the 656 -->
+		<control type="group">
+			<left>vidview_col_x</left>
+			<top>content_top</top>
+			<width>vidview_col_w</width>
+			<height>662</height>
 			<control type="label">
-				<left>16</left>
-				<top>16</top>
+				<left>0</left>
+				<top>0</top>
 				<width>vidview_col_w</width>
-				<height>22</height>
-				<font>mono_15</font>
+				<height>18</height>
+				<font>mono_13</font>
 				<textcolor>$VAR[ColorAccent]</textcolor>
 				<label>$VAR[VidInfo_Kicker]</label>
 			</control>
-			<control type="textbox">
-				<left>16</left>
+			<!-- one line only: a long title is cut at the column, never wrapped -->
+			<control type="label">
+				<left>0</left>
+				<top>22</top>
 				<width>vidview_col_w</width>
-				<height max="198">auto</height>  <!-- 2 lines of display_92 = 85 + 92 asc + 20 desc; 172 cut line 2's descenders -->
-				<font>display_92</font>
+				<height>72</height>
+				<font>display_56</font>
 				<textcolor>text_primary</textcolor>
 				<label>$VAR[VidInfo_Title]</label>
 			</control>
 			<control type="group">
-				<left>16</left>
+				<left>0</left>
+				<top>104</top>
 				<width>vidview_col_w</width>
-				<height>vidview_fact_h</height>
-				<include>VidView_Facts</include>
+				<height>64</height>
+				<include>VidInfo_FactsCompact</include>
 			</control>
-			<!-- plot: fixed 3-line block, the rest fades out under it -->
+			<!-- plot: fixed 3-line block of body_23, the rest fades out -->
 			<control type="group">
-				<left>16</left>
+				<left>0</left>
+				<top>178</top>
 				<width>vidview_col_w</width>
-				<height>114</height>
-				<visible>!String.IsEmpty(ListItem.Plot) | !String.IsEmpty(ListItem.Tagline)</visible>
+				<height>150</height>
 				<control type="textbox" id="9161">
 					<left>0</left>
 					<top>0</top>
-					<width>1080</width>
-					<height>114</height>
-					<font>body_26</font>
+					<width>vidview_col_w</width>
+					<height>150</height>
+					<font>body_23</font>
 					<textcolor>text_body</textcolor>
 					<label>$INFO[ListItem.Plot]</label>
-
 					<visible>!String.IsEmpty(ListItem.Plot)</visible>
 				</control>
 				<control type="textbox">
 					<left>0</left>
 					<top>0</top>
-					<width>1080</width>
-					<height>114</height>
-					<font>body_26</font>
+					<width>vidview_col_w</width>
+					<height>150</height>
+					<font>body_23</font>
 					<textcolor>text_body</textcolor>
 					<label>$INFO[ListItem.Tagline]</label>
 					<visible>String.IsEmpty(ListItem.Plot)</visible>
 				</control>
-				<control type="image"><bottom>0</bottom><width>1080</width><height>44</height><texture colordiffuse="bg">common/gradient_bottom.png</texture><visible>Container(9161).HasNext</visible></control>
+				<control type="image">
+					<bottom>0</bottom>
+					<width>vidview_col_w</width>
+					<height>40</height>
+					<texture colordiffuse="bg">common/gradient_bottom.png</texture>
+					<visible>Container(9161).HasNext</visible>
+				</control>
 			</control>
-			<control type="grouplist">
-				<left>16</left>
+			<!-- four attributes, one line each, small type -->
+			<control type="group">
+				<left>0</left>
+				<top>338</top>
 				<width>vidview_col_w</width>
-				<height>152</height>
-				<orientation>vertical</orientation>
-				<itemgap>8</itemgap>
-				<include content="VidView_DefRow">
+				<height>132</height>
+				<include content="VidInfo_CreditRow">
 					<param name="label" value="DIRECTOR"/>
 					<param name="value" value="$INFO[ListItem.Director]"/>
+					<param name="top" value="0"/>
 					<param name="visible" value="!String.IsEmpty(ListItem.Director)"/>
 				</include>
-				<include content="VidView_DefRow">
+				<include content="VidInfo_CreditRow">
 					<param name="label" value="WRITER"/>
 					<param name="value" value="$INFO[ListItem.Writer]"/>
+					<param name="top" value="34"/>
 					<param name="visible" value="!String.IsEmpty(ListItem.Writer)"/>
 				</include>
-				<include content="VidView_DefRow">
+				<include content="VidInfo_CreditRow">
 					<param name="label" value="GENRE"/>
 					<param name="value" value="$INFO[ListItem.Genre]"/>
+					<param name="top" value="68"/>
 					<param name="visible" value="!String.IsEmpty(ListItem.Genre)"/>
 				</include>
-				<include content="VidView_DefRow">
+				<include content="VidInfo_CreditRow">
 					<param name="label" value="STUDIO"/>
 					<param name="value" value="$INFO[ListItem.Studio]"/>
+					<param name="top" value="102"/>
 					<param name="visible" value="!String.IsEmpty(ListItem.Studio)"/>
 				</include>
+			</control>
+			<!-- frames from the film: TMDb fanart, 4 x 260x146, ENTER a lightbox -->
+			<control type="label">
+				<left>0</left>
+				<top>482</top>
+				<width>vidview_col_w</width>
+				<height>18</height>
+				<font>mono_13</font>
+				<textcolor>$VAR[ColorAccent]</textcolor>
+				<label>STILLS$INFO[Container(51).NumItems, · ,]</label>
+				<visible>$EXP[MoviePipe_HasTmdb]</visible>
+			</control>
+			<control type="list" id="51">
+				<left>-3</left>
+				<top>504</top>
+				<width>1147</width>
+				<height>158</height>
+				<orientation>horizontal</orientation>
+				<preloaditems>2</preloaditems>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<onup>noop</onup>
+				<ondown>9000</ondown>
+				<onleft>noop</onleft>
+				<onright>noop</onright>
+				<visible>$EXP[MoviePipe_HasTmdb]</visible>
+				<onclick>RunPlugin(plugin://plugin.video.moviepipe/?action=stills&amp;type=$INFO[Window(Home).Property(moviepipe.type)]&amp;tmdb=$INFO[Window(Home).Property(moviepipe.tmdb)]&amp;start=$INFO[Container(51).CurrentItem])</onclick>
+				<content target="videos">$VAR[VidInfo_StillsPath]</content>
+				<itemlayout width="272" height="158">
+					<control type="group">
+						<left>3</left>
+						<top>3</top>
+						<width>260</width>
+						<height>146</height>
+						<include content="VidView_ArtFallback">
+							<param name="mask" value="masks/landscape_round8.png"/>
+							<param name="label_visible" value="false"/>
+						</include>
+						<include content="VidView_ArtImage">
+							<param name="art" value="$INFO[ListItem.Art(thumb)]"/>
+							<param name="mask" value="masks/landscape_round8.png"/>
+							<param name="fade" value="0"/>
+						</include>
+					</control>
+				</itemlayout>
+				<focusedlayout width="272" height="158">
+					<control type="group">
+						<left>3</left>
+						<top>3</top>
+						<width>260</width>
+						<height>146</height>
+						<include>Anim_FocusZoom</include>
+						<include content="VidView_ArtFallback">
+							<param name="mask" value="masks/landscape_round8.png"/>
+							<param name="label_visible" value="false"/>
+						</include>
+						<include content="VidView_ArtImage">
+							<param name="art" value="$INFO[ListItem.Art(thumb)]"/>
+							<param name="mask" value="masks/landscape_round8.png"/>
+							<param name="fade" value="0"/>
+						</include>
+						<include content="VidView_PosterFocus">
+							<param name="id" value="51"/>
+						</include>
+					</control>
+				</focusedlayout>
+			</control>
+			<control type="label">
+				<left>680</left>
+				<top>504</top>
+				<width>vidview_col_w</width>
+				<height>24</height>
+				<font>body_23</font>
+				<textcolor>text_secondary</textcolor>
+				<label>Loading stills…</label>
+				<visible>$EXP[MoviePipe_HasTmdb] + !Integer.IsGreater(Container(51).NumItems,0) + Container(51).IsUpdating</visible>
+			</control>
+			<control type="label">
+				<left>680</left>
+				<top>504</top>
+				<width>vidview_col_w</width>
+				<height>24</height>
+				<font>body_23</font>
+				<textcolor>text_secondary</textcolor>
+				<label>No stills on TMDb</label>
+				<visible>$EXP[MoviePipe_HasTmdb] + !Integer.IsGreater(Container(51).NumItems,0) + !Container(51).IsUpdating</visible>
 			</control>
 		</control>
 	</include>
@@ -461,12 +681,14 @@
 		     offset 7px (usecontrolcoords), itemgap 9 + 7 = 16px visual gap; buttons still start at x 680, y 818. -->
 		<control type="grouplist" id="9000">
 			<left>673</left>
-			<top>811</top>
+			<top>843</top>
 			<width>1165</width>
 			<height>72</height>
 			<orientation>horizontal</orientation>
 			<usecontrolcoords>true</usecontrolcoords>
 			<itemgap>9</itemgap>
+			<onup condition="Integer.IsGreater(Container(51).NumItems,0)">51</onup>
+			<onup>noop</onup>
 			<ondown condition="Integer.IsGreater(Container(50).NumItems,0)">50</ondown>
 			<onleft>noop</onleft>
 			<onright>noop</onright>
@@ -542,7 +764,7 @@
 	<include name="VidInfo_FlagsAndMore">
 		<control type="grouplist">
 			<left>vidview_col_x</left>
-			<top>899</top>
+			<top>962</top>
 			<width>vidview_col_w</width>
 			<height>32</height>  <!-- OSD_Flag (proven on device) is 32 tall; grouplists clip -->
 			<orientation>horizontal</orientation>
@@ -572,7 +794,7 @@
 		<!-- More: Kodi's own info-dialog buttons (ids per Estuary Omega / CGUIDialogVideoInfo) -->
 		<control type="grouplist" id="9100">
 			<left>vidview_col_x</left>
-			<top>896</top>
+			<top>962</top>
 			<width>vidview_col_w</width>
 			<height>subnav_h</height>
 			<orientation>horizontal</orientation>

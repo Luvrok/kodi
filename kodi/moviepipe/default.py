@@ -10,6 +10,11 @@
 #   ?action=person&tmdb=...|film=...&type=movie|tv|name=...[&tab=...]
 #                      ./person.py, a person's page (majan's film page: the
 #                      cast, "more by director", its director by the film)
+#   ?action=similar&type=movie|tv&tmdb=...  ./similar.py, what tmdb
+#                      recommends for a film or a show (majan's film page's
+#                      SIMILAR button)
+#   ?action=stills&type=movie|tv&tmdb=...&start=N  ./stills.py, a film's or
+#                      a show's frames, the info page's row on enter
 #   ?action=trailer&type=movie|tv&tmdb=...  ./trailer.py, majan's film page
 #   ?action=reload     r on majan's film page: its cast row again
 #                      (../majan-moviepipe.xml)
@@ -31,6 +36,8 @@ from browser import browse, url
 from discover import discover
 from downloads import downloads, show_downloads
 from person import person
+from similar import similar
+from stills import stills
 from tmdb import settle
 from trailer import trailer
 
@@ -115,6 +122,10 @@ elif action == "person":
         QUERY.get("film"),
         QUERY.get("type", "movie"),
     )
+elif action == "similar":
+    similar(QUERY.get("type", "movie"), QUERY.get("tmdb"))
+elif action == "stills":
+    stills(QUERY.get("type", "movie"), QUERY.get("tmdb"), QUERY.get("start", 1))
 elif action == "trailer":
     trailer(QUERY.get("type", "movie"), QUERY.get("tmdb"))
 elif action == "reload":

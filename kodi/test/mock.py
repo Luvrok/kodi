@@ -83,12 +83,22 @@ def credits(i):
     return {"cast": cast, "crew": crew}
 
 
+def backdrops(i, n=6):
+    # tmdb's images of a film or a show: wide stills, what the info page
+    # shows and the lightbox browses
+    return [
+        {"file_path": f"/b{i}{k}.png", "width": 1920, "height": 1080, "aspect_ratio": 1.77777777777778,
+         "iso_639_1": "en", "iso_3166_1": None, "vote_average": 5 + k / 10, "vote_count": 100 + k}
+        for k in range(n)
+    ]
+
+
 def movie_details(i):
     m = movie(i)
     m.update(runtime=100 + i % 60, genres=[{"id": 18, "name": "Drama"}, {"id": 12, "name": "Adventure"}],
              status="Released", tagline="", imdb_id=f"tt{i:07d}", budget=0, revenue=0,
              production_companies=[], production_countries=[], spoken_languages=[], belongs_to_collection=None,
-             credits=credits(i), videos={"results": []}, images={"posters": [], "backdrops": [], "logos": []},
+             credits=credits(i), videos={"results": []}, images={"posters": [], "backdrops": backdrops(i), "logos": []},
              release_dates={"results": []}, external_ids={"imdb_id": f"tt{i:07d}"}, keywords={"keywords": []},
              reviews={"results": []}, similar=page([movie(1000 + k) for k in range(40)], {}),
              recommendations=page([movie(1000 + k) for k in range(40)], {}))
@@ -102,7 +112,7 @@ def show_details(i):
                        "air_date": "2020-01-01", "poster_path": f"/p{i}.png", "overview": ""} for k in range(1, 4)],
              created_by=[dict(person(3002), credit_id="cr")], episode_run_time=[50], networks=[], production_companies=[],
              credits=credits(i), aggregate_credits=credits(i), videos={"results": []},
-             images={"posters": [], "backdrops": [], "logos": []}, external_ids={"tvdb_id": i}, keywords={"results": []},
+             images={"posters": [], "backdrops": backdrops(2000 + i), "logos": []}, external_ids={"tvdb_id": i}, keywords={"results": []},
              content_ratings={"results": []}, last_episode_to_air=None, next_episode_to_air=None,
              recommendations=page([show(2000 + k) for k in range(30)], {}))
     return s

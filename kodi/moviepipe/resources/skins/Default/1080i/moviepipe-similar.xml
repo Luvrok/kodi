@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- a film's or a show's similar page (../../../../similar.py): what tmdb
+     recommends for it, a wall of posters, the tile in focus and its info on
+     top (majan's hub info). a dialog over the film page it was opened from,
+     so esc is back there. the film page's SIMILAR button
+     (../../../../../skin-gruvbox/1080i/Includes_MoviePipe.xml) opens it with tmdb
+     helper's recommendations list: 500 the posters, its path in the
+     window's path property. enter on a film is its player (Download...), on
+     a show its page; i the page of either, c its menu, t its trailer, o its
+     tmdb page in the browser, r the wall again -->
+<window>
+	<defaultcontrol always="true">500</defaultcontrol>
+	<include>Anim_WindowOpenClose</include>
+	<controls>
+		<include>Majan_Background</include>
+		<include content="Majan_PageHeader">
+			<param name="index" value="TMDb"/>
+			<param name="title" value="$INFO[Window.Property(title)]"/>
+			<param name="sub" value="$INFO[Window.Property(sub)]"/>
+		</include>
+		<include>Majan_Clock</include>
+		<include>Majan_TopRule</include>
+		<!-- the tile in focus: its title, facts, plot and picture, as
+		     discover's info; the posters under it -->
+		<include content="MoviePipe_Info">
+			<param name="id" value="500"/>
+			<param name="index" value="TMDb"/>
+			<param name="label" value="Recommended"/>
+			<param name="visible" value="Integer.IsGreater(Container(500).NumItems,0)"/>
+			<param name="image" value="true"/>
+			<param name="text_w" value="1200"/>
+			<param name="plot_h" value="132"/>
+		</include>
+		<control type="panel" id="500">
+			<left>page_margin</left>
+			<top>466</top>
+			<width>1728</width>
+			<height>580</height>
+			<orientation>vertical</orientation>
+			<preloaditems>2</preloaditems>
+			<scrolltime tween="cubic" easing="out">200</scrolltime>
+			<onup>500</onup>
+			<ondown>500</ondown>
+			<onleft>noop</onleft>
+			<onright>noop</onright>
+			<onclick condition="String.IsEqual(ListItem.DBType,tvshow)">Action(Info)</onclick>
+			<onclick condition="String.IsEqual(ListItem.Property(tmdb_type),person)">RunPlugin(plugin://plugin.video.moviepipe/?action=person&amp;name=$ESCINFO[ListItem.Label]&amp;tmdb=$INFO[ListItem.Property(tmdb_id)]&amp;tab=films)</onclick>
+			<content target="videos">$INFO[Window.Property(path)]</content>
+			<itemlayout width="172" height="290">
+				<control type="group">
+					<left>8</left>
+					<top>6</top>
+					<width>156</width>
+					<height>234</height>
+					<include content="VidView_ArtFallback">
+						<param name="mask" value="masks/poster_round8.png"/>
+					</include>
+					<include content="VidView_ArtImage">
+						<param name="art" value="$VAR[MoviePipe_PosterArt]"/>
+						<param name="mask" value="masks/poster_round8.png"/>
+						<param name="fade" value="0"/>
+					</include>
+					<include>VidView_Markers</include>
+				</control>
+				<control type="label">
+					<left>8</left>
+					<top>246</top>
+					<width>156</width>
+					<height>22</height>
+					<font>small_19</font>
+					<textcolor>text_primary</textcolor>
+					<label>$INFO[ListItem.Label]</label>
+				</control>
+				<control type="label">
+					<left>8</left>
+					<top>268</top>
+					<width>156</width>
+					<height>18</height>
+					<font>mono_13</font>
+					<textcolor>text_secondary</textcolor>
+					<label>$INFO[ListItem.Year]</label>
+				</control>
+			</itemlayout>
+			<focusedlayout width="172" height="290">
+				<control type="group">
+					<left>8</left>
+					<top>6</top>
+					<width>156</width>
+					<height>234</height>
+					<include>Anim_FocusZoom</include>
+					<include content="VidView_ArtFallback">
+						<param name="mask" value="masks/poster_round8.png"/>
+					</include>
+					<include content="VidView_ArtImage">
+						<param name="art" value="$VAR[MoviePipe_PosterArt]"/>
+						<param name="mask" value="masks/poster_round8.png"/>
+						<param name="fade" value="0"/>
+					</include>
+					<include>VidView_Markers</include>
+					<include content="VidView_PosterFocus">
+						<param name="id" value="500"/>
+					</include>
+				</control>
+				<control type="label">
+					<left>8</left>
+					<top>246</top>
+					<width>156</width>
+					<height>22</height>
+					<font>small_19</font>
+					<textcolor>text_primary</textcolor>
+					<label>$INFO[ListItem.Label]</label>
+				</control>
+				<control type="label">
+					<left>8</left>
+					<top>268</top>
+					<width>156</width>
+					<height>18</height>
+					<font>mono_13</font>
+					<textcolor>text_secondary</textcolor>
+					<label>$INFO[ListItem.Year]</label>
+				</control>
+			</focusedlayout>
+		</control>
+		<control type="label">
+			<left>page_margin</left>
+			<top>466</top>
+			<width>page_width</width>
+			<height>40</height>
+			<font>body_26</font>
+			<textcolor>text_secondary</textcolor>
+			<label>$INFO[Window.Property(empty)]</label>
+			<visible>!Integer.IsGreater(Container(500).NumItems,0)</visible>
+		</control>
+	</controls>
+</window>
