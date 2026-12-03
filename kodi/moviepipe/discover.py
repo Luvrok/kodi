@@ -20,7 +20,7 @@ import xbmcgui
 from arr import Error
 from browser import browse, url
 from keys import letter
-from kodi import rpc
+from kodi import rpc, show_info
 from tmdb import HELPER, helper, info, settle
 from trailer import trailer
 from windows import window
@@ -254,10 +254,7 @@ class Discover(xbmcgui.WindowXML):
 
         def first():
             if settle(200 + n, self.gone):
-                try:
-                    self.getControl(200 + n).selectItem(0)
-                except RuntimeError:
-                    pass
+                self.first(200 + n)
 
         threading.Thread(target=first, daemon=True).start()
 
@@ -324,6 +321,11 @@ class Discover(xbmcgui.WindowXML):
             self.stamp = str(time.time())
             for n in range(FIRST, self.enabled + 1):
                 self.put(n)
+        elif a == xbmcgui.ACTION_SHOW_INFO and 201 <= focus <= 200 + LAST:
+            # a film or a show, not a row's next page tile
+            item = f"Container({focus}).ListItem"
+            if info(f"{item}.UniqueID(tmdb)") or info(f"{item}.Property(tmdb_id)"):
+                show_info()
         elif key == "o" and 201 <= focus <= 200 + LAST:
             # its tmdb page in the browser: a film's, a show's, a person's
             item = f"Container({focus}).ListItem"

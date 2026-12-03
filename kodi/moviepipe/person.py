@@ -17,6 +17,7 @@ import xbmcgui
 
 from browser import browse, url
 from keys import letter
+from kodi import show_info
 from tmdb import count, helper, info, settle, wait
 from trailer import trailer
 from windows import window
@@ -225,20 +226,19 @@ class Person(xbmcgui.WindowXMLDialog):
 
     def loaded(self, load, path):
         # the old posters dim till the new ones are in (the xml), then the
-        # first of them, or "Nothing here"
+        # first of them, or "Nothing here". a tab or a page turned on while
+        # this one was on its way: its own call says what to show
+        if self.gone() or load != self.loads:
+            return
         self.setProperty("loading", "1")
         self.setProperty("path", path)
         found = settle(ROW, lambda: self.gone() or load != self.loads)
-        if load != self.loads or self.closing:
+        if load != self.loads or self.gone():
             return
         self.setProperty("loading", "")
         self.setProperty("empty", "" if found else "Nothing here")
         if found:
-            # a list's own call, off the ui thread: gone with the window
-            try:
-                self.getControl(ROW).selectItem(0)
-            except RuntimeError:
-                pass
+            self.first(ROW)
 
     def onClick(self, cid):
         tabs = {v[0]: k for k, v in TABS.items()}
@@ -267,6 +267,12 @@ class Person(xbmcgui.WindowXMLDialog):
             # the row again, tmdb helper asked anew
             self.stamp = str(time.time())
             self.show()
+        elif a == xbmcgui.ACTION_SHOW_INFO and self.getFocusId() == ROW:
+            # a film or a show, not the next page's tile
+            if info(f"Container({ROW}).ListItem.UniqueID(tmdb)") or info(
+                f"Container({ROW}).ListItem.Property(tmdb_id)"
+            ):
+                show_info()
         elif key == "o" and self.getFocusId() == ROW:
             # the film's or show's page in the browser
             kind = (

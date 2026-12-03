@@ -15,6 +15,14 @@ class Window(xbmcgui.WindowXMLDialog):
     def rows(self):
         return self.getControl(50)
 
+    def first(self, cid):
+        # a row given a new path: its first tile. asked from a thread, the
+        # window may be gone by now
+        try:
+            self.getControl(cid).selectItem(0)
+        except RuntimeError:
+            pass
+
 
 def window(cls, xml, **attrs):
     w = cls(xml, HERE, "Default", "1080i")

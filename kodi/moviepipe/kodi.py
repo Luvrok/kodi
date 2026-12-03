@@ -1,5 +1,6 @@
 # kodi's json-rpc: its library and a plugin's folder (./delete.py,
-# ./discover.py)
+# ./discover.py), and its own page of a film or a show (./person.py,
+# ./discover.py's i)
 import json
 
 import xbmc
@@ -26,3 +27,17 @@ def files(directory, media="files", **params):
         )
         or []
     )
+
+
+INFO = "Window.IsVisible(movieinformation)"
+
+
+def show_info():
+    # i: kodi's own page of the film or show in focus. it is a dialog, and
+    # one already open under this page - the film the page was opened from -
+    # does not open again above it: kodi fills that one where it is. closed
+    # first, asked for again, it is the newest dialog and comes up on top
+    if not xbmc.getCondVisibility(INFO):
+        return
+    xbmc.executebuiltin("Dialog.Close(movieinformation,true)")
+    xbmc.executebuiltin("Action(Info)")
