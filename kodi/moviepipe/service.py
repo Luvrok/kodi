@@ -15,7 +15,7 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
-from arr import C, Api, Error, notify
+from arr import INCLUDE, Api, C, Error, name, notify
 from images import PORT, Images
 from progress import Progress
 
@@ -25,10 +25,6 @@ POLL = 60
 # the history is small, a stuck one shouldn't hold the thread for a minute
 TICK = 5
 TIMEOUT = 20
-INCLUDE = {
-    "radarr": {"includeMovie": "true"},
-    "sonarr": {"includeSeries": "true", "includeEpisode": "true"},
-}
 
 
 def parse(date):
@@ -44,14 +40,6 @@ def now():
 
 def quality(record):
     return ((record.get("quality") or {}).get("quality") or {}).get("name", "")
-
-
-def name(app, r):
-    if app == "radarr" and "movie" in r:
-        return f"{r['movie']['title']} ({r['movie']['year']})"
-    if app == "sonarr" and "series" in r:
-        return r["series"]["title"]
-    return r["sourceTitle"]
 
 
 def folder(app, record):
@@ -104,11 +92,11 @@ class Pipe:
                     continue
                 seen.add(key)
                 if event == "grabbed":
-                    notify("Downloading", f"{name(app, r)}, {quality(r)}")
+                    notify("Downloading", f"{name(app, [r])}, {quality(r)}")
                 elif event == "downloadFolderImported":
-                    notify("Downloaded", name(app, r))
+                    notify("Downloaded", name(app, [r]))
                 elif event == "downloadFailed":
-                    notify("Download failed", name(app, r))
+                    notify("Download failed", name(app, [r]))
             self.state[app] = max(dated, key=lambda x: x[0])[1]["date"]
             self.save()
 

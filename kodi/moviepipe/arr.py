@@ -25,6 +25,37 @@ class Error(Exception):
     pass
 
 
+# what a queue or a history record needs to say which film or episode it is
+INCLUDE = {
+    "radarr": {"includeMovie": "true"},
+    "sonarr": {"includeSeries": "true", "includeEpisode": "true"},
+}
+# an api key per app, read once: arr-keys made them (../../arr/default.nix)
+KEYS = {}
+
+
+def key(app):
+    if app not in KEYS:
+        with open(f"{C['keys']}/{app}") as f:
+            KEYS[app] = f.read().strip()
+    return KEYS[app]
+
+
+def name(app, records):
+    # "Film (2019)", "Show S02E01", or a season's episodes as one row
+    q = records[0]
+    movie = q.get("movie")
+    if app == "radarr" and movie:
+        return f"{movie['title']} ({movie['year']})"
+    series, episode = q.get("series"), q.get("episode")
+    if app == "sonarr" and series and episode:
+        if len(records) > 1:
+            seasons = sorted({r["episode"]["seasonNumber"] for r in records})
+            return f"{series['title']}, season {', '.join(map(str, seasons))} ({len(records)} episodes)"
+        return f"{series['title']} S{episode['seasonNumber']:02}E{episode['episodeNumber']:02}"
+    return q.get("sourceTitle") or q.get("title") or ""
+
+
 def reason(raw):
     # servarr's errors: [{"errorMessage": ...}] or {"message": ...}
     try:
@@ -43,13 +74,12 @@ class Api:
 
     def call(self, method, path, body=None, timeout=60, **query):
         try:
-            with open(f"{C['keys']}/{self.app}") as f:
-                key = f.read().strip()
+            auth = key(self.app)
         except OSError:
             raise Error(f"{self.app}: no key in {C['keys']}")
         url = self.base + path + ("?" + urllib.parse.urlencode(query) if query else "")
         data = json.dumps(body).encode() if body is not None else None
-        req = urllib.request.Request(url, data, {"X-Api-Key": key, "Content-Type": "application/json"}, method=method)
+        req = urllib.request.Request(url, data, {"X-Api-Key": auth, "Content-Type": "application/json"}, method=method)
         try:
             with OPENER.open(req, timeout=timeout) as r:
                 raw = r.read()

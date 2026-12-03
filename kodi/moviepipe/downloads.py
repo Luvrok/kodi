@@ -10,7 +10,7 @@ import time
 import xbmc
 import xbmcgui
 
-from arr import Api, Error, error, gb, qbittorrent
+from arr import INCLUDE, Api, Error, error, gb, name, qbittorrent
 from keys import letter
 from labels import (
     AMBER,
@@ -28,18 +28,6 @@ from labels import (
     timeleft,
 )
 from windows import BARS, Window, window
-
-
-def name(app, records):
-    q = records[0]
-    if app == "radarr" and "movie" in q:
-        return f"{q['movie']['title']} ({q['movie']['year']})"
-    if app == "sonarr" and "series" in q and "episode" in q:
-        if len(records) > 1:
-            seasons = sorted({r["episode"]["seasonNumber"] for r in records})
-            return f"{q['series']['title']}, season {', '.join(map(str, seasons))} ({len(records)} episodes)"
-        return f"{q['series']['title']} S{q['episode']['seasonNumber']:02}E{q['episode']['episodeNumber']:02}"
-    return q["title"]
 
 
 def row(app, records, torrent):
@@ -101,10 +89,7 @@ def row(app, records, torrent):
 def downloads():
     # [(key, records, its torrent, row)], what didn't answer
     found, trouble = {}, []
-    for app, include in (
-        ("radarr", {"includeMovie": "true"}),
-        ("sonarr", {"includeSeries": "true", "includeEpisode": "true"}),
-    ):
+    for app, include in INCLUDE.items():
         try:
             records = Api(app).get("/queue", timeout=10, pageSize=200, **include)[
                 "records"
@@ -141,10 +126,10 @@ def forget(app, records):
     api = Api(app)
     if app == "radarr":
         for id in {r["movie"]["id"] for r in records if r.get("movie")}:
-            movie = api.get(f"/movie/{id}")
-            if movie.get("monitored"):
-                movie["monitored"] = False
-                api.put(f"/movie/{id}", movie)
+            found = api.get(f"/movie/{id}")
+            if found.get("monitored"):
+                found["monitored"] = False
+                api.put(f"/movie/{id}", found)
     else:
         ids = sorted({r["episode"]["id"] for r in records if r.get("episode")})
         if ids:
