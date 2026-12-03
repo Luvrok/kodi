@@ -246,8 +246,18 @@ class Handler(BaseHTTPRequestHandler):
         return self.send(b"")
 
 
+up = []
 for port in (8765, 7878, 8989, 8140):
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    # a port with something on it (this machine's own radarr, sonarr,
+    # qbittorrent): that one is the real thing, the rest is the mock's
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    except OSError:
+        print(f"mock: {port} is taken, left as it is", flush=True)
+        continue
     threading.Thread(target=server.serve_forever, daemon=True).start()
-print("mock up", flush=True)
+    up.append(port)
+if not up:
+    raise SystemExit("mock: no port of its own")
+print("mock up", " ".join(map(str, up)), flush=True)
 threading.Event().wait()
