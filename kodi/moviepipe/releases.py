@@ -149,12 +149,13 @@ def choose(api, title, **query):
         return None
     # the film or show asked for first: radarr and sonarr don't get a year
     # from the trackers, so a search can bring the same name of another year
-    # (and the pirate bay's non-latin queries bring the latest films at all)
+    # (and the pirate bay's non-latin queries bring the latest films at all).
+    # an episode comes with its show's id too, the release carries that one
     wanted = query.get("movieId") or query.get("seriesId")
 
     def mine(r):
         if wanted is None:
-            return r.get("mappedMovieId", r.get("mappedSeriesId")) is not None
+            return True
         return wanted in (r.get("mappedMovieId"), r.get("mappedSeriesId"))
 
     ranked = (

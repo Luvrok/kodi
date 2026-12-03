@@ -55,12 +55,11 @@ def dynamic(title, qname):
 
 def quality(name):
     # radarr's and sonarr's names as on the trackers: a bdrip up to 1080p,
-    # the profile's best, stands out
-    shown = re.sub(
-        r"-(\d+p)$",
-        r" \1",
-        re.sub(r"^Bluray-", "BDRip-", name.replace("WEBDL-", "WEB-DL-")),
-    )
+    # the profile's best, stands out. a remux is not a bdrip
+    shown = name.replace("WEBDL-", "WEB-DL-")
+    if shown.startswith("Bluray-") and "Remux" not in shown:
+        shown = "BDRip-" + shown[len("Bluray-") :]
+    shown = re.sub(r"-(\d+p)$", r" \1", shown)
     if name in ("Bluray-1080p", "Bluray-720p"):
         return color(shown, WHITE)
     return shown

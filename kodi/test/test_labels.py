@@ -40,6 +40,10 @@ class Quality(unittest.TestCase):
         self.assertIn("WEB-DL 1080p", labels.quality("WEBDL-1080p"))
         self.assertEqual(labels.quality("HDTV-720p"), "HDTV 720p")
 
+    def test_remux_is_not_a_bdrip(self):
+        self.assertEqual(labels.quality("Bluray-2160p Remux"), "Bluray-2160p Remux")
+        self.assertEqual(labels.quality("Bluray-2160p"), "BDRip 2160p")
+
 
 class Reason(unittest.TestCase):
     def test_short_reasons_once_each(self):
