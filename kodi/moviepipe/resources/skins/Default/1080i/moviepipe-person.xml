@@ -1,15 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- a person's page (../../../../person.py), majan's film page's layout
-     (Includes_VideoInfo.xml): the photo, what tmdb knows of them, the films
-     row under it (the page slides up while it has the focus, its cast row
-     too). tmdb helper's lists, the paths in the window's properties: 70 the
-     details, 71 tmdb's people of a name, 72 a film's crew (its director),
-     500 the films. enter on one is
-     tmdb helper's player (movie pipe's "Download…"), i
-     its page, c its menu. a show's enter is its page (tmdb helper's would
-     be its seasons in videos). the tabs (films, tv shows, directed) and the
-     orders (popular, newest, oldest) underlined like majan's pages in its
-     top bar -->
+<!-- a person's page (../../../../person.py), compact: the smaller photo,
+     what tmdb knows of them, the bio (enter: all of it), and the films row
+     under a rule, with the tabs and the orders inside it. everything is on
+     screen at once; the page does not slide. tmdb helper's lists, the paths
+     in the window's properties: 70 the details, 71 tmdb's people of a name,
+     72 a film's crew (its director), 500 the films. enter on one is tmdb
+     helper's player (movie pipe's "Download…"), i its page, c its menu. a
+     show's enter is its page (tmdb helper's would be its seasons in videos) -->
 <window>
 	<defaultcontrol always="true">9000</defaultcontrol>
 	<include>Anim_WindowOpenClose</include>
@@ -57,24 +54,20 @@
 			<visible>false</visible>
 		</control>
 		<control type="group">
-			<animation type="Conditional" condition="Control.HasFocus(500) + !Skin.HasSetting(majan.reducemotion)" reversible="true">
-				<effect type="slide" start="0,0" end="0,-440" time="200" tween="cubic" easing="out"/>
-			</animation>
-			<animation type="Conditional" condition="Control.HasFocus(500) + Skin.HasSetting(majan.reducemotion)" reversible="true">
-				<effect type="slide" start="0,0" end="0,-440" time="0"/>
-			</animation>
 			<include content="Majan_PageHeader">
 				<param name="index" value="TMDb"/>
 				<param name="title" value="$INFO[Window.Property(kind)]"/>
 			</include>
 			<include>Majan_Clock</include>
 			<include>Majan_TopRule</include>
-			<!-- the photo, 96,168 520x780 -->
+
+			<!-- the photo, smaller than the film page's poster: 96,168 320x480,
+			     so the films row fits under it without the page sliding -->
 			<control type="group">
 				<left>page_margin</left>
 				<top>content_top</top>
-				<width>vidview_hero_w</width>
-				<height>vidview_hero_h</height>
+				<width>320</width>
+				<height>480</height>
 				<include content="VidView_ArtFallback">
 					<param name="mask" value="masks/poster_round8_xl.png"/>
 					<param name="label" value="$INFO[Window.Property(name)]"/>
@@ -86,328 +79,243 @@
 					<param name="fade" value="120"/>
 				</include>
 			</control>
-			<control type="label">
-				<left>page_margin</left>
-				<top>966</top>
-				<width>1100</width>
-				<height>22</height>
-				<font>mono_14</font>
-				<textcolor>$VAR[ColorCaption]</textcolor>
-				<label>ENTER — DOWNLOAD   I — INFO   T — TRAILER   O — IN THE BROWSER   R — RELOAD</label>
-			</control>
-			<!-- the text column at x 680, as the film page's -->
-			<control type="grouplist">
-				<left>664</left>
-				<top>152</top>
-				<width>1176</width>
-				<height>656</height>
-				<orientation>vertical</orientation>
-				<usecontrolcoords>true</usecontrolcoords>
-				<itemgap>16</itemgap>
+
+			<!-- the text column at x 448, compact: kicker, name, facts, bio -->
+			<control type="group">
+				<left>448</left>
+				<top>content_top</top>
+				<width>1376</width>
+				<height>480</height>
 				<control type="label">
-					<left>16</left>
-					<top>16</top>
-					<width>vidview_col_w</width>
-					<height>22</height>
-					<font>mono_15</font>
+					<left>0</left>
+					<top>0</top>
+					<width>1376</width>
+					<height>18</height>
+					<font>mono_13</font>
 					<textcolor>$VAR[ColorAccent]</textcolor>
 					<label>[UPPERCASE]$INFO[Window.Property(kicker)][/UPPERCASE]</label>
 				</control>
-				<control type="textbox">
-					<left>16</left>
-					<width>vidview_col_w</width>
-					<height max="198">auto</height>
-					<font>display_92</font>
+				<!-- one line, cut at the column: the page never grows with a name -->
+				<control type="label">
+					<left>0</left>
+					<top>22</top>
+					<width>1376</width>
+					<height>72</height>
+					<font>display_72</font>
 					<textcolor>text_primary</textcolor>
 					<label>$INFO[Window.Property(name)]</label>
 				</control>
+				<!-- facts, the film page's compact cells: no top rule, only the bottom one -->
 				<control type="group">
-					<left>16</left>
-					<width>vidview_col_w</width>
-					<height>vidview_fact_h</height>
+					<left>0</left>
+					<top>106</top>
+					<width>1376</width>
+					<height>72</height>
 					<include content="Majan_Rule">
-						<param name="top" value="0"/>
+						<param name="top" value="71"/>
 						<param name="left" value="0"/>
-						<param name="width" value="vidview_col_w"/>
-						<param name="color" value="$VAR[ColorRuleStrong]"/>
-					</include>
-					<include content="Majan_Rule">
-						<param name="top" value="95"/>
-						<param name="left" value="0"/>
-						<param name="width" value="vidview_col_w"/>
+						<param name="width" value="1376"/>
 						<param name="color" value="$VAR[ColorRuleStrong]"/>
 					</include>
 					<control type="grouplist">
-						<width>vidview_col_w</width>
-						<height>vidview_fact_h</height>
+						<left>0</left>
+						<top>0</top>
+						<width>1376</width>
+						<height>72</height>
 						<orientation>horizontal</orientation>
-						<itemgap>0</itemgap>
-						<control type="group">
-							<width>230</width>
-							<height>vidview_fact_h</height>
-							<visible>!String.IsEmpty(Window.Property(born))</visible>
-							<control type="label">
-								<left>0</left>
-								<top>16</top>
-								<width>210</width>
-								<height>20</height>
-								<font>mono_13</font>
-								<textcolor>$VAR[ColorCaption]</textcolor>
-								<label>BORN</label>
-							</control>
-							<control type="label">
-								<left>0</left>
-								<top>40</top>
-								<width>210</width>
-								<height>42</height>
-								<font>stat_30</font>
-								<textcolor>text_primary</textcolor>
-								<label>$INFO[Window.Property(born)]</label>
-							</control>
-						</control>
-						<control type="group">
-							<width>230</width>
-							<height>vidview_fact_h</height>
-							<visible>!String.IsEmpty(Window.Property(died))</visible>
-							<control type="label">
-								<left>0</left>
-								<top>16</top>
-								<width>210</width>
-								<height>20</height>
-								<font>mono_13</font>
-								<textcolor>$VAR[ColorCaption]</textcolor>
-								<label>DIED</label>
-							</control>
-							<control type="label">
-								<left>0</left>
-								<top>40</top>
-								<width>210</width>
-								<height>42</height>
-								<font>stat_30</font>
-								<textcolor>text_primary</textcolor>
-								<label>$INFO[Window.Property(died)]</label>
-							</control>
-						</control>
-						<control type="group">
-							<width>110</width>
-							<height>vidview_fact_h</height>
-							<visible>!String.IsEmpty(Window.Property(age))</visible>
-							<control type="label">
-								<left>0</left>
-								<top>16</top>
-								<width>90</width>
-								<height>20</height>
-								<font>mono_13</font>
-								<textcolor>$VAR[ColorCaption]</textcolor>
-								<label>AGE</label>
-							</control>
-							<control type="label">
-								<left>0</left>
-								<top>40</top>
-								<width>90</width>
-								<height>42</height>
-								<font>stat_30</font>
-								<textcolor>text_primary</textcolor>
-								<label>$INFO[Window.Property(age)]</label>
-							</control>
-						</control>
-						<control type="group">
-							<width>344</width>
-							<height>vidview_fact_h</height>
-							<visible>!String.IsEmpty(Window.Property(place))</visible>
-							<control type="label">
-								<left>0</left>
-								<top>16</top>
-								<width>324</width>
-								<height>20</height>
-								<font>mono_13</font>
-								<textcolor>$VAR[ColorCaption]</textcolor>
-								<label>FROM</label>
-							</control>
-							<control type="label">
-								<left>0</left>
-								<top>40</top>
-								<width>324</width>
-								<height>42</height>
-								<font>stat_30</font>
-								<textcolor>text_primary</textcolor>
-								<label>$INFO[Window.Property(place)]</label>
-							</control>
-						</control>
-						<control type="group">
-							<width>110</width>
-							<height>vidview_fact_h</height>
-							<visible>!String.IsEmpty(Window.Property(films))</visible>
-							<control type="label">
-								<left>0</left>
-								<top>16</top>
-								<width>90</width>
-								<height>20</height>
-								<font>mono_13</font>
-								<textcolor>$VAR[ColorCaption]</textcolor>
-								<label>FILMS</label>
-							</control>
-							<control type="label">
-								<left>0</left>
-								<top>40</top>
-								<width>90</width>
-								<height>42</height>
-								<font>stat_30</font>
-								<textcolor>text_primary</textcolor>
-								<label>$INFO[Window.Property(films)]</label>
-							</control>
-						</control>
-						<control type="group">
-							<width>140</width>
-							<height>vidview_fact_h</height>
-							<visible>!String.IsEmpty(Window.Property(tvshows))</visible>
-							<control type="label">
-								<left>0</left>
-								<top>16</top>
-								<width>120</width>
-								<height>20</height>
-								<font>mono_13</font>
-								<textcolor>$VAR[ColorCaption]</textcolor>
-								<label>TV SHOWS</label>
-							</control>
-							<control type="label">
-								<left>0</left>
-								<top>40</top>
-								<width>120</width>
-								<height>42</height>
-								<font>stat_30</font>
-								<textcolor>text_primary</textcolor>
-								<label>$INFO[Window.Property(tvshows)]</label>
-							</control>
-						</control>
+						<itemgap>4</itemgap>
+						<include content="VidInfo_FactCompact">
+							<param name="label" value="BORN"/>
+							<param name="value" value="$INFO[Window.Property(born)]"/>
+							<param name="w" value="210"/>
+							<param name="visible" value="!String.IsEmpty(Window.Property(born))"/>
+						</include>
+						<include content="VidInfo_FactCompact">
+							<param name="label" value="DIED"/>
+							<param name="value" value="$INFO[Window.Property(died)]"/>
+							<param name="w" value="210"/>
+							<param name="visible" value="!String.IsEmpty(Window.Property(died))"/>
+						</include>
+						<include content="VidInfo_FactCompact">
+							<param name="label" value="AGE"/>
+							<param name="value" value="$INFO[Window.Property(age)]"/>
+							<param name="w" value="90"/>
+							<param name="visible" value="!String.IsEmpty(Window.Property(age))"/>
+						</include>
+						<include content="VidInfo_FactCompact">
+							<param name="label" value="FROM"/>
+							<param name="value" value="$INFO[Window.Property(place)]"/>
+							<param name="w" value="430"/>
+							<param name="visible" value="!String.IsEmpty(Window.Property(place))"/>
+						</include>
+						<include content="VidInfo_FactCompact">
+							<param name="label" value="FILMS"/>
+							<param name="value" value="$INFO[Window.Property(films)]"/>
+							<param name="w" value="100"/>
+							<param name="visible" value="!String.IsEmpty(Window.Property(films))"/>
+						</include>
+						<include content="VidInfo_FactCompact">
+							<param name="label" value="TV SHOWS"/>
+							<param name="value" value="$INFO[Window.Property(tvshows)]"/>
+							<param name="w" value="120"/>
+							<param name="visible" value="!String.IsEmpty(Window.Property(tvshows))"/>
+						</include>
 					</control>
 				</control>
-				<!-- the biography, 6 lines, the rest fading out under them -->
+				<!-- the biography: six lines, the rest fades; ENTER opens all of it -->
 				<control type="group">
-					<left>16</left>
-					<width>vidview_col_w</width>
-					<height>228</height>
+					<left>0</left>
+					<top>194</top>
+					<width>1376</width>
+					<height>156</height>
 					<visible>!String.IsEmpty(Window.Property(bio))</visible>
-					<include content="MoviePipe_Text">
-						<param name="id" value="9002"/>
-						<param name="top" value="0"/>
-						<param name="width" value="1080"/>
-						<param name="height" value="228"/>
-						<param name="font" value="body_26"/>
-						<param name="label" value="$INFO[Window.Property(bio)]"/>
+					<control type="textbox" id="9003">
+						<left>0</left>
+						<top>0</top>
+						<width>1376</width>
+						<height>156</height>
+						<font>body_23</font>
+						<textcolor>text_body</textcolor>
+						<label>$INFO[Window.Property(bio)]</label>
+					</control>
+					<control type="image">
+						<bottom>0</bottom>
+						<width>1376</width>
+						<height>40</height>
+						<texture colordiffuse="bg">common/gradient_bottom.png</texture>
+						<visible>Container(9003).HasNext</visible>
+					</control>
+					<control type="button" id="9002">
+						<left>0</left>
+						<top>0</top>
+						<width>1376</width>
+						<height>156</height>
+						<texturefocus/>
+						<texturenofocus/>
+						<onclick>RunPlugin(plugin://plugin.video.moviepipe/?action=bio)</onclick>
+						<onup>noop</onup>
+						<ondown>9000</ondown>
+						<onleft>noop</onleft>
+						<onright>noop</onright>
+					</control>
+					<include content="Majan_FocusFrameAlways">
+						<param name="visible" value="Control.HasFocus(9002)"/>
 					</include>
 				</control>
 			</control>
-			<!-- the tabs and the orders, where the film page's buttons are -->
-			<control type="grouplist" id="9000">
-				<left>680</left>
-				<top>826</top>
-				<width>1144</width>
-				<height>subnav_h</height>
-				<orientation>horizontal</orientation>
-				<usecontrolcoords>true</usecontrolcoords>
-				<itemgap>12</itemgap>
-				<ondown condition="Integer.IsGreater(Container(500).NumItems,0)">500</ondown>
-				<onleft>noop</onleft>
-				<onright>noop</onright>
-				<include content="MoviePipe_Chip">
-					<param name="id" value="101"/>
-					<param name="label" value="FILMS"/>
-					<param name="color" value="$VAR[MoviePipe_ChipFilms]"/>
-					<param name="shown" value="String.IsEqual(Window.Property(tab),films)"/>
-					<param name="onup" value="noop"/>
-					<param name="ondown" value="500"/>
-					<param name="visible" value="!String.IsEmpty(Window.Property(has_films))"/>
-				</include>
-				<include content="MoviePipe_Chip">
-					<param name="id" value="102"/>
-					<param name="label" value="TV SHOWS"/>
-					<param name="color" value="$VAR[MoviePipe_ChipTv]"/>
-					<param name="shown" value="String.IsEqual(Window.Property(tab),tv)"/>
-					<param name="onup" value="noop"/>
-					<param name="ondown" value="500"/>
-					<param name="visible" value="!String.IsEmpty(Window.Property(has_tv))"/>
-				</include>
-				<include content="MoviePipe_Chip">
-					<param name="id" value="103"/>
-					<param name="label" value="DIRECTED"/>
-					<param name="color" value="$VAR[MoviePipe_ChipDirected]"/>
-					<param name="shown" value="String.IsEqual(Window.Property(tab),directed)"/>
-					<param name="onup" value="noop"/>
-					<param name="ondown" value="500"/>
-					<param name="visible" value="!String.IsEmpty(Window.Property(has_directed))"/>
-				</include>
-				<include content="MoviePipe_Chip">
-					<param name="id" value="111"/>
-					<param name="label" value="POPULAR"/>
-					<param name="color" value="$VAR[MoviePipe_ChipPopular]"/>
-					<param name="shown" value="String.IsEqual(Window.Property(sort),popular)"/>
-					<param name="left" value="32"/>
-					<param name="onup" value="noop"/>
-					<param name="ondown" value="500"/>
-				</include>
-				<include content="MoviePipe_Chip">
-					<param name="id" value="112"/>
-					<param name="label" value="NEWEST"/>
-					<param name="color" value="$VAR[MoviePipe_ChipNewest]"/>
-					<param name="shown" value="String.IsEqual(Window.Property(sort),newest)"/>
-					<param name="onup" value="noop"/>
-					<param name="ondown" value="500"/>
-				</include>
-				<include content="MoviePipe_Chip">
-					<param name="id" value="113"/>
-					<param name="label" value="OLDEST"/>
-					<param name="color" value="$VAR[MoviePipe_ChipOldest]"/>
-					<param name="shown" value="String.IsEqual(Window.Property(sort),oldest)"/>
-					<param name="onup" value="noop"/>
-					<param name="ondown" value="500"/>
-				</include>
-				<include content="MoviePipe_Chip">
-					<param name="id" value="121"/>
-					<param name="label" value="TMDB ↗"/>
-					<param name="shown" value="false"/>
-					<param name="left" value="32"/>
-					<param name="onup" value="noop"/>
-					<param name="ondown" value="500"/>
-				</include>
-			</control>
-			<!-- the films, where the film page's cast row is -->
+
+			<!-- the films: the rule, the tabs and the orders under it, the row title,
+			     then the posters. the whole block is on screen, no slide -->
 			<control type="group">
 				<left>page_margin</left>
-				<top>1000</top>
-				<width>1824</width>
-				<height>400</height>
+				<top>660</top>
+				<width>page_width</width>
+				<height>360</height>
 				<include content="Majan_Rule">
 					<param name="top" value="0"/>
 					<param name="left" value="0"/>
 					<param name="width" value="page_width"/>
 					<param name="color" value="$VAR[ColorRuleStrong]"/>
 				</include>
+				<!-- the tabs and the orders, inside the films block, under its rule -->
+				<control type="grouplist" id="9000">
+					<left>0</left>
+					<top>12</top>
+					<width>page_width</width>
+					<height>subnav_h</height>
+					<orientation>horizontal</orientation>
+					<usecontrolcoords>true</usecontrolcoords>
+					<itemgap>12</itemgap>
+					<ondown condition="Integer.IsGreater(Container(500).NumItems,0)">500</ondown>
+					<onleft>noop</onleft>
+					<onright>noop</onright>
+					<include content="MoviePipe_Chip">
+						<param name="id" value="101"/>
+						<param name="label" value="FILMS"/>
+						<param name="color" value="$VAR[MoviePipe_ChipFilms]"/>
+						<param name="shown" value="String.IsEqual(Window.Property(tab),films)"/>
+						<param name="onup" value="9002"/>
+						<param name="ondown" value="500"/>
+						<param name="visible" value="!String.IsEmpty(Window.Property(has_films))"/>
+					</include>
+					<include content="MoviePipe_Chip">
+						<param name="id" value="102"/>
+						<param name="label" value="TV SHOWS"/>
+						<param name="color" value="$VAR[MoviePipe_ChipTv]"/>
+						<param name="shown" value="String.IsEqual(Window.Property(tab),tv)"/>
+						<param name="onup" value="9002"/>
+						<param name="ondown" value="500"/>
+						<param name="visible" value="!String.IsEmpty(Window.Property(has_tv))"/>
+					</include>
+					<include content="MoviePipe_Chip">
+						<param name="id" value="103"/>
+						<param name="label" value="DIRECTED"/>
+						<param name="color" value="$VAR[MoviePipe_ChipDirected]"/>
+						<param name="shown" value="String.IsEqual(Window.Property(tab),directed)"/>
+						<param name="onup" value="9002"/>
+						<param name="ondown" value="500"/>
+						<param name="visible" value="!String.IsEmpty(Window.Property(has_directed))"/>
+					</include>
+					<include content="MoviePipe_Chip">
+						<param name="id" value="111"/>
+						<param name="label" value="POPULAR"/>
+						<param name="color" value="$VAR[MoviePipe_ChipPopular]"/>
+						<param name="shown" value="String.IsEqual(Window.Property(sort),popular)"/>
+						<param name="left" value="32"/>
+						<param name="onup" value="9002"/>
+						<param name="ondown" value="500"/>
+					</include>
+					<include content="MoviePipe_Chip">
+						<param name="id" value="112"/>
+						<param name="label" value="NEWEST"/>
+						<param name="color" value="$VAR[MoviePipe_ChipNewest]"/>
+						<param name="shown" value="String.IsEqual(Window.Property(sort),newest)"/>
+						<param name="onup" value="9002"/>
+						<param name="ondown" value="500"/>
+					</include>
+					<include content="MoviePipe_Chip">
+						<param name="id" value="113"/>
+						<param name="label" value="OLDEST"/>
+						<param name="color" value="$VAR[MoviePipe_ChipOldest]"/>
+						<param name="shown" value="String.IsEqual(Window.Property(sort),oldest)"/>
+						<param name="onup" value="9002"/>
+						<param name="ondown" value="500"/>
+					</include>
+					<include content="MoviePipe_Chip">
+						<param name="id" value="121"/>
+						<param name="label" value="TMDB ↗"/>
+						<param name="shown" value="false"/>
+						<param name="left" value="32"/>
+						<param name="onup" value="9002"/>
+						<param name="ondown" value="500"/>
+					</include>
+				</control>
+
 				<control type="label">
 					<left>0</left>
-					<top>14</top>
+					<top>54</top>
 					<width>1200</width>
-					<height>32</height>
-					<font>section_24</font>
-					<textcolor>text_primary</textcolor>
+					<height>22</height>
+					<font>small_19</font>
+					<textcolor>text_secondary</textcolor>
 					<label>$INFO[Window.Property(rowtitle)]</label>
 				</control>
 				<control type="label">
 					<left>0</left>
-					<top>18</top>
+					<top>56</top>
 					<width>page_width</width>
-					<height>26</height>
+					<height>20</height>
 					<align>right</align>
-					<font>mono_14</font>
+					<font>mono_13</font>
 					<textcolor>$VAR[ColorCaption]</textcolor>
 					<label>[UPPERCASE]$INFO[Window.Property(rowcount)][/UPPERCASE]</label>
 				</control>
 				<control type="label">
 					<left>0</left>
-					<top>140</top>
+					<top>84</top>
 					<width>page_width</width>
 					<height>40</height>
-					<font>body_26</font>
+					<font>body_23</font>
 					<textcolor>text_secondary</textcolor>
 					<label>$INFO[Window.Property(empty)]</label>
 					<visible>!Integer.IsGreater(Container(500).NumItems,0)</visible>
@@ -415,9 +323,9 @@
 				<control type="list" id="500">
 					<animation effect="fade" start="100" end="30" time="150" condition="!String.IsEmpty(Window.Property(loading)) | Container(500).IsUpdating">Conditional</animation>
 					<left>-16</left>
-					<top>52</top>
-					<width>1840</width>
-					<height>334</height>
+					<top>84</top>
+					<width>1744</width>
+					<height>280</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="cubic" easing="out">200</scrolltime>
@@ -428,12 +336,12 @@
 					<ondown>noop</ondown>
 					<onleft condition="Integer.IsEqual(Container(500).CurrentItem,1) + Integer.IsGreater(Window.Property(page),1)">SendClick(311)</onleft>
 					<onright>noop</onright>
-					<itemlayout width="poster_m_pitch" height="334">
+					<itemlayout width="168" height="272">
 						<include content="MoviePipe_Poster">
 							<param name="id" value="500"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="poster_m_pitch" height="334">
+					<focusedlayout width="168" height="272">
 						<include content="MoviePipe_Poster">
 							<param name="id" value="500"/>
 							<param name="focused" value="true"/>
@@ -441,6 +349,29 @@
 					</focusedlayout>
 				</control>
 			</control>
+
+			<!-- the keys, at the bottom, under the row; on the bio it says what ENTER does -->
+			<control type="label">
+				<left>page_margin</left>
+				<top>1032</top>
+				<width>page_width</width>
+				<height>22</height>
+				<font>mono_13</font>
+				<textcolor>$VAR[ColorCaption]</textcolor>
+				<label>ENTER — DOWNLOAD   I — INFO   T — TRAILER   O — BROWSER   R — RELOAD</label>
+				<visible>!Control.HasFocus(9002)</visible>
+			</control>
+			<control type="label">
+				<left>page_margin</left>
+				<top>1032</top>
+				<width>page_width</width>
+				<height>22</height>
+				<font>mono_13</font>
+				<textcolor>$VAR[ColorAccent]</textcolor>
+				<label>ENTER — FULL BIO · ↓ FILMS</label>
+				<visible>Control.HasFocus(9002)</visible>
+			</control>
 		</control>
+
 	</controls>
 </window>

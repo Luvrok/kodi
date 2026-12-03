@@ -15,6 +15,8 @@
 #                      SIMILAR button)
 #   ?action=plot       ./plot.py, the film page's full description in kodi's
 #                      text viewer
+#   ?action=bio        ./plot.py, a person page's full biography in the same
+#                      viewer
 #   ?action=stills&type=movie|tv&tmdb=...&start=N  ./stills.py, a film's or
 #                      a show's frames, the info page's row on enter
 #   ?action=trailer&type=movie|tv&tmdb=...  ./trailer.py, majan's film page
@@ -38,7 +40,7 @@ from browser import browse, url
 from discover import discover
 from downloads import downloads, show_downloads
 from person import person
-from plot import plot
+from plot import bio, plot
 from similar import similar
 from stills import stills
 from tmdb import settle
@@ -129,6 +131,8 @@ elif action == "similar":
     similar(QUERY.get("type", "movie"), QUERY.get("tmdb"))
 elif action == "plot":
     plot()
+elif action == "bio":
+    bio()
 elif action == "stills":
     stills(QUERY.get("type", "movie"), QUERY.get("tmdb"), QUERY.get("start", 1))
 elif action == "trailer":

@@ -16,7 +16,7 @@
 	</variable>
 	<!-- the person page's first tab: shows for a show's cast -->
 	<variable name="MoviePipe_PersonTab">
-		<value condition="String.IsEqual(ListItem.DBType,movie)">films</value>
+		<value condition="String.IsEqual(Window(Home).Property(moviepipe.type),movie)">films</value>
 		<value>tv</value>
 	</variable>
 	<!-- a film or a show tmdb knows: its cast, director, trailer from
@@ -717,18 +717,18 @@
 			</control>
 		</definition>
 	</include>
-	<!-- a person page's poster: the poster and majan's markers, the title,
-	     the year (and the role played); the next page's tile. params: id
+	<!-- a person page's poster, small so the row fits on screen: 144x216,
+	     the title and the year under it, the next page's tile. params: id
 	     (the list), focused -->
 	<include name="MoviePipe_Poster">
 		<param name="focused">false</param>
 		<definition>
 			<control type="group">
 				<left>16</left>
-				<top>14</top>
+				<top>4</top>
 				<control type="group">
-					<width>poster_m_w</width>
-					<height>poster_m_h</height>
+					<width>144</width>
+					<height>216</height>
 					<include condition="$PARAM[focused]">Anim_FocusZoom</include>
 					<control type="group">
 						<visible>!$EXP[MoviePipe_IsNext]</visible>
@@ -750,20 +750,20 @@
 				</control>
 				<control type="label">
 					<left>0</left>
-					<top>264</top>
-					<width>poster_m_w</width>
-					<height>28</height>
-					<font>card_21_bold</font>
+					<top>224</top>
+					<width>144</width>
+					<height>22</height>
+					<font>small_19</font>
 					<textcolor>text_primary</textcolor>
 					<label>$INFO[ListItem.Label]</label>
 					<visible>!$EXP[MoviePipe_IsNext]</visible>
 				</control>
 				<control type="label">
 					<left>0</left>
-					<top>292</top>
-					<width>poster_m_w</width>
-					<height>24</height>
-					<font>card_21</font>
+					<top>246</top>
+					<width>144</width>
+					<height>18</height>
+					<font>mono_13</font>
 					<textcolor>text_secondary</textcolor>
 					<label>$VAR[MoviePipe_PosterLine]</label>
 					<visible>!$EXP[MoviePipe_IsNext]</visible>

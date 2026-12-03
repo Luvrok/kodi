@@ -181,6 +181,10 @@ class Person(xbmcgui.WindowXMLDialog):
             )
         self.setProperty("name", self.name)
         self.setProperty("bio", self.bio)
+        # the bio button's viewer runs as a plugin: the text goes to Home
+        home = xbmcgui.Window(10000)
+        home.setProperty("moviepipe.bio", self.bio)
+        home.setProperty("moviepipe.bio.title", self.name)
         self.setProperty(
             "kind", KINDS.get(self.department, self.department or "Person")
         )
@@ -326,6 +330,11 @@ def person(tmdb=None, name="", tab=None, film=None, kind="movie"):
     # every tab till tmdb says which there are: the focus on the first
     for each in TABS:
         w.setProperty(f"has_{each}", "1")
+    home = xbmcgui.Window(10000)
+    home.clearProperty("moviepipe.bio")
+    home.clearProperty("moviepipe.bio.title")
     w.doModal()
     w.closing = True
+    home.clearProperty("moviepipe.bio")
+    home.clearProperty("moviepipe.bio.title")
     del w

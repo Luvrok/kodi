@@ -154,6 +154,12 @@
 			<width>vidview_col_w</width>
 			<height>72</height>
 			<include content="Majan_Rule">
+				<param name="top" value="0"/>
+				<param name="left" value="0"/>
+				<param name="width" value="vidview_col_w"/>
+				<param name="color" value="$VAR[ColorRule]"/>
+			</include>
+			<include content="Majan_Rule">
 				<param name="top" value="71"/>
 				<param name="left" value="0"/>
 				<param name="width" value="vidview_col_w"/>
@@ -480,9 +486,9 @@
 		</control>
 	</include>
 
-	<!-- Text column x 680, a fixed block 780 px high as the poster: kicker,
-	     title (one line), facts, plot (5 lines), credits (2 columns x 2 rows),
-	     stills, then the buttons/More/flags below. every block has its own
+	<!-- Text column x 680: kicker, title (one line), facts, plot (three
+	     lines, the rest hidden), credits (2 columns x 2 rows), stills, then
+	     the buttons/More/flags right under them. every block has its own
 	     height; nothing depends on a film's text. The page slides up only
 	     when the cast row (50) has focus; 51 never slides.
 	     controls: 51 the stills list, 9161 the plot (its fade) -->
@@ -491,7 +497,7 @@
 			<left>vidview_col_x</left>
 			<top>content_top</top>
 			<width>vidview_col_w</width>
-			<height>554</height>
+			<height>566</height>
 			<control type="label">
 				<left>0</left>
 				<top>0</top>
@@ -518,10 +524,63 @@
 				<height>72</height>
 				<include>VidInfo_FactsCompact</include>
 			</control>
-			<!-- two columns, two rows: director/writer left, genre/studio right -->
+			<!-- the plot: three lines, the rest fades out; ENTER on it opens
+			     the whole text (moviepipe/plot.py, the native text viewer) -->
 			<control type="group">
 				<left>0</left>
 				<top>206</top>
+				<width>vidview_col_w</width>
+				<height>100</height>
+				<control type="textbox" id="9161">
+					<left>0</left>
+					<top>0</top>
+					<width>vidview_col_w</width>
+					<height>100</height>
+					<font>body_23</font>
+					<textcolor>text_body</textcolor>
+					<label>$INFO[ListItem.Plot]</label>
+					<visible>!String.IsEmpty(ListItem.Plot)</visible>
+				</control>
+				<control type="textbox">
+					<left>0</left>
+					<top>0</top>
+					<width>vidview_col_w</width>
+					<height>100</height>
+					<font>body_23</font>
+					<textcolor>text_body</textcolor>
+					<label>$INFO[ListItem.Tagline]</label>
+					<visible>String.IsEmpty(ListItem.Plot)</visible>
+				</control>
+				<control type="image">
+					<bottom>0</bottom>
+					<width>vidview_col_w</width>
+					<height>40</height>
+					<texture colordiffuse="bg">common/gradient_bottom.png</texture>
+					<visible>Container(9161).HasNext</visible>
+				</control>
+				<control type="button" id="9162">
+					<left>0</left>
+					<top>0</top>
+					<width>vidview_col_w</width>
+					<height>100</height>
+					<texturefocus/>
+					<texturenofocus/>
+					<onclick>RunPlugin(plugin://plugin.video.moviepipe/?action=plot)</onclick>
+					<onup>noop</onup>
+					<ondown condition="Integer.IsGreater(Container(51).NumItems,0)">51</ondown>
+					<ondown>9000</ondown>
+					<onleft>noop</onleft>
+					<onright>noop</onright>
+					<visible>!String.IsEmpty(ListItem.Plot)</visible>
+				</control>
+				<include content="Majan_FocusFrameAlways">
+					<param name="visible" value="Control.HasFocus(9162)"/>
+				</include>
+			</control>
+			<!-- two columns, two rows: director/writer left, genre/studio right -->
+			<control type="group">
+				<left>0</left>
+				<top>316</top>
 				<width>vidview_col_w</width>
 				<height>56</height>
 				<include content="VidInfo_CreditPair">
@@ -561,63 +620,10 @@
 					<param name="visible" value="!String.IsEmpty(ListItem.Studio)"/>
 				</include>
 			</control>
-			<!-- the plot: three lines, the rest fades out; ENTER on it opens
-			     the whole text (moviepipe/plot.py, the native text viewer) -->
-			<control type="group">
-				<left>0</left>
-				<top>272</top>
-				<width>vidview_col_w</width>
-				<height>90</height>
-				<control type="textbox" id="9161">
-					<left>0</left>
-					<top>0</top>
-					<width>vidview_col_w</width>
-					<height>90</height>
-					<font>body_23</font>
-					<textcolor>text_body</textcolor>
-					<label>$INFO[ListItem.Plot]</label>
-					<visible>!String.IsEmpty(ListItem.Plot)</visible>
-				</control>
-				<control type="textbox">
-					<left>0</left>
-					<top>0</top>
-					<width>vidview_col_w</width>
-					<height>90</height>
-					<font>body_23</font>
-					<textcolor>text_body</textcolor>
-					<label>$INFO[ListItem.Tagline]</label>
-					<visible>String.IsEmpty(ListItem.Plot)</visible>
-				</control>
-				<control type="image">
-					<bottom>0</bottom>
-					<width>vidview_col_w</width>
-					<height>40</height>
-					<texture colordiffuse="bg">common/gradient_bottom.png</texture>
-					<visible>Container(9161).HasNext</visible>
-				</control>
-				<control type="button" id="9162">
-					<left>0</left>
-					<top>0</top>
-					<width>vidview_col_w</width>
-					<height>90</height>
-					<texturefocus/>
-					<texturenofocus/>
-					<onclick>RunPlugin(plugin://plugin.video.moviepipe/?action=plot)</onclick>
-					<onup>noop</onup>
-					<ondown condition="Integer.IsGreater(Container(51).NumItems,0)">51</ondown>
-					<ondown>9000</ondown>
-					<onleft>noop</onleft>
-					<onright>noop</onright>
-					<visible>!String.IsEmpty(ListItem.Plot)</visible>
-				</control>
-				<include content="Majan_FocusFrameAlways">
-					<param name="visible" value="Control.HasFocus(9162)"/>
-				</include>
-			</control>
 			<!-- frames from the film: TMDb fanart, 4 x 260x146, ENTER a lightbox -->
 			<control type="label">
 				<left>0</left>
-				<top>374</top>
+				<top>384</top>
 				<width>vidview_col_w</width>
 				<height>18</height>
 				<font>mono_13</font>
@@ -627,7 +633,7 @@
 			</control>
 			<control type="list" id="51">
 				<left>-3</left>
-				<top>396</top>
+				<top>408</top>
 				<width>1147</width>
 				<height>158</height>
 				<orientation>horizontal</orientation>
@@ -682,7 +688,7 @@
 			</control>
 			<control type="label">
 				<left>680</left>
-				<top>396</top>
+				<top>408</top>
 				<width>vidview_col_w</width>
 				<height>24</height>
 				<font>body_23</font>
@@ -692,7 +698,7 @@
 			</control>
 			<control type="label">
 				<left>680</left>
-				<top>396</top>
+				<top>408</top>
 				<width>vidview_col_w</width>
 				<height>24</height>
 				<font>body_23</font>
@@ -703,7 +709,7 @@
 		</control>
 	</include>
 
-	<!-- Buttons (visual y 792): Resume / Play / Browse / Trailer.
+	<!-- Buttons (visual y 752): Resume / Play / Browse / Trailer.
 	     Kodi ids: 8 play, 9 resume (Kodi enables it only when there is a resume
 	     point), 11 trailer. Browse (tvshow/season/set) re-sends 8. There is no
 	     "from start": the external mpv always resumes from its own watch-later
@@ -714,7 +720,7 @@
 		     offset 7px (usecontrolcoords), itemgap 9 + 7 = 16px visual gap; buttons still start at x 680, y 818. -->
 		<control type="grouplist" id="9000">
 			<left>673</left>
-			<top>785</top>
+			<top>745</top>
 			<width>1165</width>
 			<height>72</height>
 			<orientation>horizontal</orientation>
@@ -778,12 +784,11 @@
 		</control>
 	</include>
 
-	<!-- y 916: media flags at the bottom of the poster (bottom 948), and the
-	     More row always above them (top 872) -->
+	<!-- y 876: media flags, and the More row always above them (top 824) -->
 	<include name="VidInfo_FlagsAndMore">
 		<control type="grouplist">
 			<left>vidview_col_x</left>
-			<top>916</top>
+			<top>876</top>
 			<width>vidview_col_w</width>
 			<height>32</height>  <!-- OSD_Flag (proven on device) is 32 tall; grouplists clip -->
 			<orientation>horizontal</orientation>
@@ -812,7 +817,7 @@
 		<!-- More: always visible, the six actions that are kept -->
 		<control type="grouplist" id="9100">
 			<left>vidview_col_x</left>
-			<top>872</top>
+			<top>824</top>
 			<width>vidview_col_w</width>
 			<height>subnav_h</height>
 			<orientation>horizontal</orientation>
@@ -856,6 +861,12 @@
 			<width>1824</width>
 			<height>400</height>
 			<visible>Integer.IsGreater(Container(50).NumItems,0) | $EXP[MoviePipe_CastFromHelper]</visible><include>MoviePipe_CastEmpty</include>
+			<include content="Majan_Rule">
+				<param name="top" value="0"/>
+				<param name="left" value="0"/>
+				<param name="width" value="page_width"/>
+				<param name="color" value="$VAR[ColorRule]"/>
+			</include>
 			<control type="label">
 				<left>0</left>
 				<top>14</top>
